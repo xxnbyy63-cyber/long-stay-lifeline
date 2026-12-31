@@ -142,7 +142,8 @@
   .ev-note{font-size:14px;color:#38362f;margin:24px 0 0;max-width:52em}
   footer{border-top:1px solid var(--line);margin-top:44px;padding:24px 0 110px;color:var(--ink2);font-size:13px}
   footer .wrap{display:flex;gap:28px;flex-wrap:wrap;justify-content:space-between}
-  footer .credits{max-width:52em;line-height:1.7}
+  footer .wrap>div{min-width:0;flex:1 1 280px;overflow-wrap:break-word}
+  footer .wrap>.credits{flex:none;width:100%;max-width:52em;line-height:1.7;overflow-wrap:break-word}
   [hidden]{display:none!important}
   .tour{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;width:min(660px,calc(100vw - 28px));
     background:var(--ink);color:#f2efe6;padding:18px 22px}
@@ -358,8 +359,8 @@
     Synthetic demo data · sandbox payments · trained model scoring in your browser.</div>
     <div>Static page, zero servers: inference and allocation run in your browser.<br>
     Assumption on record: a featured week lifts visibility — effect size to be backtested, not promised.</div>
+    <div class="credits">Pet photos are licensed stock (the named demo pets are synthetic): Milo &amp; Felix — Petro Stelte, CC BY-SA 4.0; Pepper — Nhandler, CC BY 2.5; Bruno &amp; Rocky — Joselodos, CC0; Juno — Michael Palmer, CC BY-SA 4.0; Olive — Vikota420, CC0; Willow — RobertKuhlmann, CC BY-SA 3.0; Sam — CC BY-SA 4.0 via Wikimedia Commons; Luna — Pixabay via Wikimedia Commons, CC0; Daisy — CC BY 2.0 via Wikimedia Commons; Miso — Edmunddantes, CC BY-SA 4.0.</div>
   </div>
-<div class="credits">Pet photos are licensed stock (the named demo pets are synthetic): Milo &amp; Felix — Petro Stelte, CC BY-SA 4.0; Pepper — Nhandler, CC BY 2.5; Bruno &amp; Rocky — Joselodos, CC0; Juno — Michael Palmer, CC BY-SA 4.0; Olive — Vikota420, CC0; Willow — RobertKuhlmann, CC BY-SA 3.0; Sam — CC BY-SA 4.0 via Wikimedia Commons; Luna — Pixabay via Wikimedia Commons, CC0; Daisy — CC BY 2.0 via Wikimedia Commons; Miso — Edmunddantes, CC BY-SA 4.0. </div>
 </footer>
 
 <div class="tour" id="tour" hidden role="dialog" aria-label="Judge tour">
