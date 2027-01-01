@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Long-Stay Lifeline — every dollar where it shortens a wait the most</title>
+<title>Long-Stay Lifeline — most at risk first, featured + care</title>
 <meta name="theme-color" content="#fcfbf8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%238a3b22'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23fcfbf8'/%3E%3C/svg%3E">
-<meta name="description" content="A sandbox prototype that predicts which shelter pets will wait longest, then splits every donation where it shortens the wait most. Synthetic demo data.">
+<meta name="description" content="A sandbox prototype that predicts which shelter pets are most at risk of a long wait, then splits every donation 60% featured placement / 40% care. Synthetic demo data; amounts in US$.">
 <style>
   :root{--paper:#fcfbF8;--ink:#1c1b18;--ink2:#5c5952;--line:#ddd8cd;--line2:#c9c2b2;
     --accent:#8a3b22;--green:#33523f;--wash:#f3f0e8}
@@ -145,6 +145,7 @@
   .ev{border-top:1px solid var(--line2);padding-top:12px}
   .ev b{font-family:Georgia,serif;font-size:26px;font-weight:500;display:block}
   .ev span{font-size:13.5px;color:var(--ink2)}
+  .ev span b{display:inline;font-family:inherit;font-size:inherit;font-weight:700}
   .ev-note{font-size:14px;color:#38362f;margin:24px 0 0;max-width:52em}
   footer{border-top:1px solid var(--line);margin-top:44px;padding:24px 0 110px;color:var(--ink2);font-size:13px}
   footer .wrap{display:flex;gap:28px;flex-wrap:wrap;justify-content:space-between}
@@ -228,6 +229,19 @@
     .freq{width:100%}.freq button{flex:1}
     .totals,.ev-grid{grid-template-columns:1fr 1fr;gap:20px}
   }
+  .give-btn:disabled,.mobile-bar button:disabled{opacity:.45;cursor:not-allowed}
+  #result{scroll-margin-top:18px}.result h2:focus{outline:none}
+  .score-sticky{display:none}
+  @media (max-width:900px){.score-sticky{display:flex;position:sticky;top:0;z-index:40;
+    background:var(--paper);border-bottom:2px solid var(--ink);padding:10px 0;gap:12px;align-items:baseline}
+    .score-sticky b{font-family:Georgia,serif;font-size:26px;font-weight:500}
+    .score-sticky span{color:var(--ink2);font-size:13.5px}}
+  details.ev-details{margin-top:18px}details.ev-details summary{cursor:pointer;
+    font-family:Georgia,serif;font-size:20px;padding:10px 0}
+  .field [aria-invalid="true"]{border-color:var(--accent);outline:1px solid var(--accent)}
+  .field .hint{font-size:12.5px;color:var(--ink2);text-transform:none;letter-spacing:0;font-weight:400}
+  .photo-preview img{width:100%;max-height:220px;object-fit:cover;display:block}
+  .err ul{margin:4px 0;padding-left:18px}
   .photo-rank{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
   .photo-rank b{color:var(--ink)}
   .checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
@@ -261,7 +275,7 @@
       <div>
         <p class="eyebrow" data-i18n="eyebrow">For the pets everyone scrolls past</p>
         <h1 data-i18n-html="h1">Cute pets get funded.<br><em>Long-stay pets get overlooked.</em></h1>
-        <p class="lede" data-i18n-html="lede">We predict who will wait the longest, then split every donation where it shortens the wait most — filling each highest-risk pet's <b>$25 featured spot</b> first, so a small gift can finish a job instead of being spread too thin to matter.</p>
+        <p class="lede" data-i18n-html="lede">We predict who is most at risk of waiting longest, then split every gift <b>60% to featured placement</b> (US$25 ≈ RM118 a week, highest risk first) and <b>40% to daily care</b> by marginal benefit — the same rule our backtest evaluates.</p>
         <div class="hero-stats" id="hero-stats"></div>
       </div>
       <figure class="hero-photo">
@@ -272,19 +286,19 @@
 
     <div class="how-strip" aria-label="How your dollar is split" data-i18n-aria="how_aria">
 <div class="step"><span class="n">1</span><b data-i18n="how1t">Rank by waiting risk</b><span data-i18n="how1">Every pet is scored on how likely it is to wait over 100 days.</span></div>
-<div class="step"><span class="n">2</span><b data-i18n="how2t">Fill the featured spot first</b><span data-i18n="how2">$25 buys a week of featured placement. Top up the highest-risk pet, then the next — never sprinkle.</span></div>
+<div class="step"><span class="n">2</span><b data-i18n="how2t">60% featured, 40% care</b><span data-i18n="how2">US$25 (≈RM118) buys a featured week. 60% of each gift completes featured spots in risk order; 40% goes to care where the next dollar helps most.</span></div>
 <div class="step"><span class="n">3</span><b data-i18n="how3t">Show the receipt</b><span data-i18n="how3">Exactly who got what, and why, in the public ledger.</span></div></div>
 <div class="section-head">
-      <h2 data-i18n="longest">This week's longest waits</h2>
-      <p id="longest-sub">The three highest-risk pets in a pool of <span id="pool-count">24</span> synthetic demo pets.</p>
+      <h2 data-i18n="longest">Most at risk this week</h2>
+      <p id="longest-sub">The three highest allocation-priority pets (model risk + no-photo boost) in a pool of 24 synthetic demo pets.</p>
     </div>
     <div class="cards" id="top-cards"></div>
 
     <div class="donate" id="donate-box">
       <div>
         <span class="sandbox-badge" data-i18n="sandbox">Sandbox checkout</span>
-        <h2 data-i18n="cover">Cover a week of waiting</h2>
-        <p data-i18n-html="donate_p1">Care costs about <b>$0.80 a day</b> per pet in this demo. Pick an amount and watch the allocator split it across the pool — highest risk first, featured spots filled before anything else.</p>
+        <h2 data-i18n="cover">Split a gift: featured + care</h2>
+        <p data-i18n-html="donate_p1">All amounts are <b>US$</b> (demo rate US$1 ≈ RM4.70, so a featured week is US$25 ≈ RM118; adoption fees stay RM as in the source data). Demo care costs <b>US$0.80/day</b> (≈RM3.76). Every gift splits <b>60% featured / 40% care</b>.</p>
         <p style="margin:0" data-i18n="donate_p2">No card, no charge, no real pet. This is the exact flow a live version would run, with the payment step simulated.</p>
       </div>
       <div>
@@ -293,19 +307,19 @@
           <button type="button" data-freq="monthly" aria-pressed="false" data-i18n="monthly">Monthly</button>
         </div>
         <div class="amounts" role="group" aria-label="Donation amount" data-i18n-aria="amt_aria">
-          <button type="button" data-amt="3" aria-pressed="false">$3<small data-i18n="days4">~4 days of care</small></button>
-          <button type="button" data-amt="5" aria-pressed="true">$5<small data-i18n="days6">~6 days of care</small></button>
-          <button type="button" data-amt="10" aria-pressed="false">$10<small data-i18n="days13">~13 days of care</small></button>
+          <button type="button" data-amt="3" aria-pressed="false">US$3<small data-i18n="split3">US$1.80 featured · US$1.20 care</small></button>
+          <button type="button" data-amt="5" aria-pressed="true">US$5<small data-i18n="split5">US$3 featured · US$2 care</small></button>
+          <button type="button" data-amt="10" aria-pressed="false">US$10<small data-i18n="split10">US$6 featured · US$4 care</small></button>
         </div>
         <div class="custom-row">
-          <label for="custom-amt" data-i18n="custom_label">Or your own amount ($)</label>
+          <label for="custom-amt" data-i18n="custom_label">Or your own amount (US$1–500)</label>
           <input id="custom-amt" aria-describedby="give-err" type="number" min="1" max="500" step="1" inputmode="decimal" placeholder="e.g. 25">
         </div>
         <p class="freq-note" id="freq-note" aria-live="polite"></p>
-        <button class="give-btn" id="give-btn" type="button">Donate $5 (sandbox)</button>
+        <button class="give-btn" id="give-btn" type="button">Donate US$5 (sandbox)</button>
         <p class="fine" id="fee-note"></p>
         <p class="err" id="give-err" role="alert"></p>
-        <p class="fine" data-i18n="guardrails">Demo guardrails: $1–$500 per gift. In production, funds would go directly to the rescuer's account with zero platform cut; payment processing (assumed 2.9% + $0.30) would be shown on the receipt.</p>
+        <p class="fine" data-i18n="guardrails">Demo guardrails: US$1–500 per gift. In production, funds would go directly to the verified rescuer with zero platform cut; gateway processing (assumed 2.9% + US$0.30 per gift) is shown on the receipt — pooling gifts before payout does not reduce that per-gift fee.</p>
       </div>
     </div>
 
@@ -314,6 +328,7 @@
 
   <!-- ================= SHELTER ================= -->
   <section id="view-shelter" role="tabpanel" aria-labelledby="tab-shelter" aria-label="Shelter" hidden>
+    <div class="score-sticky" id="score-sticky" aria-live="polite"><b id="sticky-risk">–</b><span id="sticky-band">Waiting-risk score</span></div>
     <div class="section-head">
       <h2 data-i18n="shelter_h">Add a pet, see its wait</h2>
       <p data-i18n="shelter_sub">For rescuers: describe the pet, get an instant waiting-risk score and a suggested goal — then it joins the pool and the next donation re-ranks around it.</p>
@@ -363,17 +378,24 @@
                 <label><span data-i18n="deworm_l">Dewormed</span> <select id="f-deworm"><option value="1" selected data-i18n="opt_yes">Yes</option><option value="2" data-i18n="opt_no">No</option><option value="3" data-i18n="opt_notsure">Not sure</option></select></label>
                 <label><span data-i18n="steril_l">Sterilized</span> <select id="f-steril"><option value="1" data-i18n="opt_yes">Yes</option><option value="2" selected data-i18n="opt_no">No</option><option value="3" data-i18n="opt_notsure">Not sure</option></select></label>
               </div></fieldset>
+            <div class="field wide"><label for="f-photo-file" data-i18n="f_upload_l">Photos (preview only — nothing is uploaded)</label>
+              <input id="f-photo-file" type="file" accept="image/*" multiple>
+              <span class="hint" data-i18n="upload_hint">Picking photos previews the first one here and sets the photo count. Files stay on this device; a resized copy is kept only in this browser if you add the pet.</span>
+              <div class="photo-preview" id="photo-preview" hidden><img id="photo-preview-img" alt="Preview of the first selected photo"></div></div>
+            <div class="field wide"><label for="f-contact" data-i18n="f_contact_l">Rescuer contact for adopters (optional placeholder)</label>
+              <input id="f-contact" maxlength="60" placeholder="e.g. WhatsApp 01x-xxx xxxx" autocomplete="off">
+              <span class="hint" data-i18n="contact_hint">Demo placeholder: in production this is revealed only after rescuer verification. Left blank, listing copy shows “[rescuer contact to add]”.</span></div>
             <div class="field wide"><label for="f-desc" data-i18n="f_desc_l">Description for adopters</label>
               <textarea id="f-desc" rows="3" maxlength="2000" placeholder="A sentence or two about temperament, habits, what home suits them…" data-i18n-ph="desc_ph">Calm older dog, walks slowly, loves company.</textarea></div>
           </div>
-          <p class="err" id="form-err" role="alert" style="color:var(--accent)"></p>
+          <div class="err" id="form-err" role="alert" style="color:var(--accent)"></div>
           <button class="primary" type="submit" id="add-btn" data-i18n="add_btn">Add to the pool</button>
         </form>
       </div>
 
       <div class="panel">
         <h2><span data-i18n="score_h">Waiting-risk score</span><span class="demo-label" data-i18n="demo_label">Trained model, in your browser</span></h2>
-        <p class="sub" data-i18n="score_intro">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386, calibration ECE 0.008, grouped validation), running locally — no server sees this pet. Below: what moves the score, from the model itself.</p>
+        <p class="sub" data-i18n="score_intro">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value口径, pooled ECE 0.0078, grouped validation), running locally — no inference server sees this pet. Below: what moves the score, from the model itself.</p>
         <div class="score-big">
           <svg class="score-ring" viewBox="0 0 104 104" role="img" aria-label="Risk score ring">
             <circle cx="52" cy="52" r="44" fill="none" stroke="#ddd8cd" stroke-width="11"/>
@@ -386,7 +408,7 @@
         <ul class="factors" id="factor-list"></ul>
         <div class="goal-box" id="goal-box"></div>
         <div class="assumption" style="margin-top:14px" data-i18n-html="how_read">
-          <b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (ECE 0.008 after a Platt layer, nested grouped validation; the raw blend was 0.020). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.
+          <b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (pooled ECE 0.0078 after a Platt layer, nested grouped validation; per-fold 0.020–0.054; raw blend pooled 0.019). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.
         </div>
         <div class="panel" style="margin-top:22px">
           <h2 style="font-size:21px" data-i18n="listing_h">Ready-to-post listing</h2>
@@ -407,13 +429,13 @@
   <section id="view-ledger" role="tabpanel" aria-labelledby="tab-ledger" aria-label="Ledger" hidden>
     <div class="section-head">
       <h2 data-i18n="ledger_h">The open ledger</h2>
-      <p data-i18n="ledger_sub">Every pet, every dollar, every reason. Sorted by waiting risk — the order the allocator pays in.</p>
+      <p data-i18n="ledger_sub">Every pet, every US dollar, every reason. Sorted by allocation priority (model risk +5 if no photos). Totals separate care raised, featured filled, and your sandbox gifts; seed amounts are demo starting balances.</p>
     </div>
     <div class="totals" id="totals"></div>
     <div class="table-scroll">
       <table aria-label="Pet funding pool" data-i18n-aria="table_aria">
         <thead><tr>
-          <th scope="col" data-i18n="th_pet">Pet</th><th scope="col" data-i18n="th_waiting">Waiting</th><th scope="col" data-i18n="th_risk">Risk</th><th scope="col" data-i18n="th_featured">Featured spot ($25)</th><th scope="col" data-i18n="th_goal">Goal</th><th scope="col" data-i18n="th_raised">Raised</th><th scope="col" data-i18n="th_status">Status</th>
+          <th scope="col" data-i18n="th_pet">Pet</th><th scope="col" data-i18n="th_waiting">Waiting</th><th scope="col" data-i18n="th_risk">Risk</th><th scope="col" data-i18n="th_featured">Featured spot (US$25)</th><th scope="col" data-i18n="th_goal">Goal</th><th scope="col" data-i18n="th_raised">Raised</th><th scope="col" data-i18n="th_status">Status</th>
         </tr></thead>
         <tbody id="ledger-body"></tbody>
       </table>
@@ -432,30 +454,35 @@
 </main>
 
 <section class="evidence" aria-label="Evidence and limits">
-<h2>The evidence, with its limits</h2>
-<p class="sub">Built for the PetFinder AI Fur Good hackathon. Numbers below are from our grouped validation on the competition starter data — the notebook reproduces every one. The score on this page is the trained model itself, exported to compact trees plus a text model and verified against the Python original (max probability difference under 0.000001 on 200 held-out rows).</p>
+<h2 data-i18n="ev_h">The evidence, with its limits</h2>
+<p class="sub" id="ev-summary-en">Built for the PetFinder AI Fur Good hackathon. Headline numbers are the canonical run in our repo (<i>docs/CANONICAL.md</i>, shipped-model OOF, 300 pools); the notebook reproduces the model and backtest protocol (100-pool §7: 354.9 vs 134.5; fourth-decimal drift disclosed there) — it does not reproduce every repo scan. The score on this page is the trained model itself, exported whole and checked against the Python original on <b>200 raw rows</b> (parity check, not a held-out evaluation: max |Δp| = 5.0e-7).</p>
+<p class="sub" id="ev-summary-ms" lang="ms" hidden><b>Ringkasan (BM):</b> Model meramal risiko menunggu melebihi 100 hari (AUC 0.7586, pengesahan berkumpulan ikut penyelamat). Setiap sumbangan dibahagi 60% tempat istimewa (US$25 ≈ RM118) ikut keutamaan risiko — termasuk +5 untuk haiwan tanpa foto — dan 40% penjagaan harian. Jika tempat istimewa memendekkan penantian 30% (belum disahkan), simulasi memberi 359 lawan 135 hari dijimatkan bagi setiap US$300 berbanding bahagi sama rata; jika kesannya sifar dan andaian lain memihak kepada haiwan comel, peraturan ini kalah. Kos hos statik kecil tetapi bukan sifar; yuran gerbang bayaran ialah kos utama. Haiwan demo sintetik, bayaran sandbox.</p>
+<details class="ev-details" open>
+<summary data-i18n="ev_details">Numbers, assumptions and where this loses</summary>
 <div class="ev-grid">
-<div class="ev"><b>0.7586 AUC</b><span>Long-stay (&gt;100 days) prediction, GroupKFold by rescuer — no rescuer leaks between folds. QWK 0.386, Brier 0.166, calibration ECE 0.008 (Platt layer, nested validation). Cluster bootstrap by rescuer: AUC 95% CI 0.744–0.772.</span></div>
-<div class="ev"><b>394 KB</b><span>Browser model size (gzip, trees + text model + encodings + labels). Inference runs on your device: no server, no API bill, first load under 5 MB.</span></div>
-<div class="ev"><b>352 vs 135</b><span>Waiting days saved per $300 <i>if</i> a featured week cuts waiting 30% (unvalidated). Sensitivity: at 0% effect threshold allocation trails even split by only ~1 day; break-even is ~0.15% in the favourable world and 2.8–3.4% in adversarial worlds. Biggest risk is price mismatch — the $25 slot price must be fixed and published. Featuring only the riskiest 10% captures 23.5% of long-stay pets (65.8% precision, 2.35× random); decision-curve net benefit beats feature-all/none at every threshold 0.10–0.60.</span></div>
-<div class="ev"><b>$0.00–0.22</b><span>Running cost per 1,000 active users (static hosting only). Payment processing assumed 2.9% + $0.30, shown on receipts.</span></div>
+<div class="ev"><b>0.7586 AUC</b><span>Long-stay (&gt;100 days), GroupKFold by rescuer — no rescuer leaks between folds. QWK 0.386 is the expected-value score cut at class-share quantiles (argmax QWK 0.339, disclosed); Brier 0.166 is <b>binary</b> long-stay Brier. Calibration ECE pooled 0.0078 after Platt; per outer fold 0.020–0.054 (mean 0.028) because fold base rates differ — both quoted. Cluster bootstrap by rescuer: AUC 95% CI 0.744–0.772.</span></div>
+<div class="ev"><b>404 KB</b><span>Browser model export (gzip, trees + text model + encodings + labels; ~408 KB with inference code). Inference runs on your device — no inference server or API bill; first load 2.61 MB gzip including photos, cached after.</span></div>
+<div class="ev"><b>359 vs 135</b><span>Waiting days saved per US$300 <i>if</i> a featured week cuts waiting 30% (unvalidated; shipped 60/40 rule, 300 pools, +5 no-photo boost included). If featured does nothing, it trails equal split by ~0.4 days in the favourable world but by 21–23 days under adversarial smooth-effect worlds. Break-even featured hazard ≈1.5× adversarially. Biggest risk is price mismatch — the US$25 slot price must be fixed and published. Featuring only the riskiest 10% captures 23.5% of long-stay pets (65.8% precision).</span></div>
+<div class="ev"><b>US$0.00–0.22</b><span>Static-hosting <b>egress only</b> per 1,000 users (15 GB free tier, then US$0.09/GB, first load). Not “$0 server cost”: domain, gateway fees, payout verification and moderation are excluded and real. Gateway processing (assumed 2.9% + US$0.30 <b>per gift</b>) is the main variable cost — pooling gifts before payout does not reduce it; a US$5 gift loses 8.9% to fees under that assumption.</span></div>
 </div>
-<p class="ev-note"><b>Money scenarios:</b> if care costs $2/day (assumption, not a measured price) and a featured week lifts adoption hazard 1.5× (unvalidated), $300 buys ≈157 saved waiting days (≈$313 of care) in the favourable simulation, ≈118 days adversarially; at $0.50/day it does not pay back. Pooling gifts before payout cuts assumed gateway fees from 8.9% on a $5 gift to 3.0% per $300.</p>
+<p class="ev-note"><b>Allocator honesty:</b> across the scanned worlds × hazard 1–3× grid, the minimax-regret variant is 100% featured completion (max regret 39 days), not the shipped 60% rule (49 days; equal split 131). We ship 60% because 100% loses far more when featured placement is weak (48.7 vs 84.9 days in the uniform world at hazard 1×). “Near-optimal” holds only within that scanned grid and its effect models. Concentration: dogs receive ~65% of dollars / ~72% of featured slots (higher base long-stay rate), photo-less pets ~12% of slots, no single rescuer dominates a pool (~9% top share); long-stay coverage ≥US$5 is 27% vs 100% for equal split — concentration trades coverage for days.</p>
+<p class="ev-note"><b>Money scenarios:</b> if care costs US$2/day (backtest scenario scale, not the site's US$0.80/day demo price) and a featured week lifts adoption hazard 1.5× (unvalidated), US$300 buys ≈157 saved waiting days favourably, ≈118 adversarially; at US$0.50/day it does not pay back. These are scenarios to test, not impact promises.</p>
 <p class="ev-note"><b>Stress test:</b> solo rescuers with one listing are under-predicted by ~11 points (43.7% actual long-stay vs 32.8% predicted) while large rescuers are over-predicted — production needs segment recalibration and a solo-rescuer boost, not just a good global score.</p>
 <p class="ev-note"><b>Photo honesty:</b> photo <i>count</i> is the strong signal (62.5% long-stay with none, 18.5% with six or more); composition traits move things little. So we ship no cuteness score — each listing gets a relative photo rank within this pool plus concrete fixes (face visible, one animal, sharp, eye-level).</p>
-<p class="ev-note"><b>Fairness rule:</b> the risk score only ever <i>adds</i> support — featured placement and funding priority. It never hides a pet or ranks it down for adopters. Calibration ECE 0.008 (raw blend 0.020, repaired by a Platt layer); photo-less listings (62.5% long-stay, still under-predicted ~6 points) get a +5 allocation boost and a photo prompt; black coats showed no penalty in this data and none is claimed. <b>Anti-abuse:</b> per-gift limits, rate limiting and a review queue for anomalous gifts (try donating rapidly — the demo guardrail triggers). Demo pets are synthetic; payments are sandbox.</p>
+<p class="ev-note"><b>Fairness rule:</b> the risk score only ever <i>adds</i> support — featured placement and funding priority. It never hides a pet or ranks it down for adopters. Photo-less listings (62.5% long-stay, still under-predicted ~6 points after calibration) get a +5 allocation-priority boost and a photo prompt; black coats showed no penalty in this data and none is claimed. <b>Anti-abuse:</b> per-gift limits, rate limiting and a review queue for anomalous gifts (try donating rapidly — the demo guardrail triggers). Demo pets are synthetic; payments are sandbox; amounts are US$ with RM approximations at a labelled demo rate.</p>
+</details>
 </section>
 <footer>
   <div class="wrap">
     <div data-i18n-html="footer1"><b>Long-Stay Lifeline</b> · prototype for AI Fur Good.<br>Synthetic demo data · sandbox payments · trained model scoring in your browser.</div>
-    <div data-i18n-html="footer2">Static page, zero servers: inference and allocation run in your browser.<br>Assumption on record: a featured week lifts visibility — effect size unvalidated; sensitivity bounds are in the evidence above, not promised.</div>
+    <div data-i18n-html="footer2">Static page, no inference server: scoring and allocation run in your browser; hosting egress and gateway fees are real costs (see evidence).<br>Assumption on record: a featured week lifts visibility — effect size unvalidated; sensitivity bounds are in the evidence above, not promised.</div>
     <div class="credits">Pet photos are licensed stock (the named demo pets are synthetic): Milo &amp; Felix — Petro Stelte, CC BY-SA 4.0; Pepper — Nhandler, CC BY 2.5; Bruno &amp; Rocky — Joselodos, CC0; Juno — Michael Palmer, CC BY-SA 4.0; Olive — Vikota420, CC0; Willow — RobertKuhlmann, CC BY-SA 3.0; Sam — CC BY-SA 4.0 via Wikimedia Commons; Luna — Pixabay via Wikimedia Commons, CC0; Daisy — CC BY 2.0 via Wikimedia Commons; Miso — Edmunddantes, CC BY-SA 4.0. Agnes — Dimitri Torterat, CC BY 2.0 fr; Harold — Jeanne Griffin, CC BY-SA 4.0; Mabel — UnicornPrince, CC BY-SA 4.0; Gus — Berit, CC BY 2.0; Ethel — JexyAnN, CC BY-SA 4.0; Frank — Etaped, CC BY-SA 4.0; Otis — Marek Slusarczyk, CC BY 3.0; Ruth — Reba Spike, CC BY 2.0; Stanley — Gorbunova M.S., CC BY-SA 4.0; Hazel — Leo_65, CC0; Earl — Wuhazet, CC BY 3.0; Pearl — Twawri, CC0. All via Wikimedia Commons.</div>
   </div>
 </footer>
 
 <div class="mobile-bar" id="mobile-bar">
   <div class="mb-text" id="mb-text"></div>
-  <button type="button" id="mb-give">Give $5</button>
+  <button type="button" id="mb-give">Give US$5</button>
 </div>
 <p id="share-status" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>
 <div class="tour" id="tour" hidden role="dialog" aria-labelledby="tour-k">
@@ -464,7 +491,7 @@
   <div class="row">
     <div class="dots" aria-hidden="true"><i id="dot-0"></i><i id="dot-1"></i><i id="dot-2"></i><i id="dot-3"></i></div>
     <button class="skip" id="tour-skip" type="button" data-i18n="tour_skip">Skip tour</button>
-    <button class="go" id="tour-go" type="button">Donate $5 (sandbox)</button>
+    <button class="go" id="tour-go" type="button">Donate US$5 (sandbox)</button>
   </div>
 </div>
 
@@ -710,11 +737,14 @@ if (typeof module !== "undefined") module.exports = {buildFeatures, predictProba
 /* ============================================================
    Long-Stay Lifeline — prototype v3
    Pure static: no network requests. State in localStorage.
-   Allocation rule (threshold-aware): sort pool by waiting risk,
-   fill each pet's $25 featured spot in that order, then put any
-   remainder toward the highest-risk pet's care goal.
+   Allocation rule (threshold-60, same as backtest headline): 60% of
+   each gift completes US$25 featured spots in allocation-priority
+   order (risk +5 if no photos; partial top-ups between gifts),
+   40% greedy-smooth care by marginal predicted benefit.
    ============================================================ */
-const FEATURED = 25;          // $ for one featured week
+const FEATURED = 25;          // US$ for one featured week (≈RM118 demo rate)
+const FEATURED_FRAC = 0.6;    // threshold-60: 60% featured / 40% care
+const RM_PER_USD = 4.70;      // labelled demo rate for RM approximations
 const CARE_PER_DAY = 0.80;    // demo assumption, shown in UI
 const LS_KEY = "long-stay-lifeline-v5";
 
@@ -768,6 +798,8 @@ function load(){
       featured: Math.min(FEATURED, Math.max(0,num(p.featured,0))),
       traits: Array.isArray(p.traits) ? p.traits.slice(0,4).map(x=>x?1:0) : [0,0,0,0],
       story: typeof p.story === "string" ? p.story : "", storyMs: typeof p.storyMs === "string" ? p.storyMs : null, photo: typeof p.photo === "string" ? p.photo : null,
+      photoUpload: (typeof p.photoUpload === "string" && p.photoUpload.startsWith("data:image/")) ? p.photoUpload : null,
+      contact: typeof p.contact === "string" ? p.contact.slice(0,60) : "",
       m: {...p.m, Description: typeof p.m.Description === "string" ? p.m.Description : ""} }));
     if(!pets.length) return null;
     const donations = (Array.isArray(st.donations) ? st.donations : [])
@@ -783,7 +815,8 @@ function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catc
 const $ = s => document.querySelector(s);
 const money = n => { const v = Math.round(n*100)/100;
   const txt = Math.abs(v).toLocaleString("en-US",{minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits:2});
-  return (v < 0 ? "-$" : "$") + txt; };
+  return (v < 0 ? "-US$" : "US$") + txt; };
+const rmApprox = n => "≈RM" + Math.round(n * RM_PER_USD).toLocaleString("en-US");
 const scrollBehavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Fairness audit: photo-less listings are the highest-risk group in the
@@ -830,54 +863,94 @@ function photoAdvice(p){
   return tips;
 }
 function petArt(p){
+  if(p.photoUpload) return `<img class="photo" src="${p.photoUpload}" alt="Photo provided for ${esc(p.name)} (kept in this browser only)" loading="lazy">`;
   if(p.photo) return `<img class="photo" src="${PHOTOS[p.photo]||''}" alt="Stock photo standing in for ${esc(p.name)} (demo pet)" loading="lazy">`;
   const tip=t("tip_first"); return `<div class="no-photo">${esc(tip.charAt(0).toUpperCase()+tip.slice(1))}.</div>`;
 }
 function petThumb(p){
+  if(p.photoUpload) return `<img src="${p.photoUpload}" alt="">`;
   if(p.photo) return `<img src="${PHOTOS[p.photo]||''}" alt="">`;
   return "";
 }
 
-/* ---------- allocation engine (threshold-aware) ---------- */
+/* ---------- allocation engine (threshold-60 + smooth care) ----------
+   Same rule as the backtest headline (docs/CANONICAL.md): 60% of the
+   gift completes US$25 featured spots in priority order, 40% is
+   greedy-smooth care (marginal predicted benefit, need = US$2 x
+   predicted wait, capped at each care goal). Unspent featured tranche
+   (all spots filled) rolls into care and vice versa. Website state is
+   sequential, so featured top-ups can be partial between gifts; the
+   backtest is the one-shot version from zero featured progress. */
 function allocate(amount, pets){
   const pool = [...pets].sort(byRisk);
-  let left = Math.round(amount*100)/100;
+  const total = Math.round(amount*100)/100;
+  let featLeft = Math.round(total * FEATURED_FRAC * 100)/100;
+  let careLeft = Math.round((total - featLeft)*100)/100;
   const lines = [];
   const addLine = (p, amt, kind) => {
-    const ex = lines.find(l => l.pet.id === p.id);
-    if(ex){ ex.amt = Math.round((ex.amt+amt)*100)/100; if(kind==="care") ex.careAmt = Math.round(((ex.careAmt||0)+amt)*100)/100; ex.kind = ex.careAmt ? "completes+care" : ex.kind; }
-    else lines.push({pet:p, amt, kind, careAmt: kind==="care" ? amt : 0});
+    if(amt <= 0) return;
+    let ex = lines.find(l => l.pet.id === p.id);
+    if(!ex){ ex = {pet:p, amt:0, featAmt:0, careAmt:0, kind:"care"}; lines.push(ex); }
+    ex.amt = Math.round((ex.amt+amt)*100)/100;
+    if(kind === "featured") ex.featAmt = Math.round((ex.featAmt+amt)*100)/100;
+    else ex.careAmt = Math.round((ex.careAmt+amt)*100)/100;
   };
   for(const p of pool){
-    if(left <= 0) break;
-    const need = Math.max(0, FEATURED - p.featured);
+    if(featLeft <= 0) break;
+    const need = Math.round(Math.max(0, FEATURED - p.featured)*100)/100;
     if(need <= 0) continue;
-    const give = Math.min(left, need);
-    addLine(p, give, give >= need ? "completes" : "toward");
-    left = Math.round((left-give)*100)/100;
+    const give = Math.min(featLeft, need);
+    addLine(p, give, "featured");
+    featLeft = Math.round((featLeft-give)*100)/100;
   }
-  if(left > 0){ /* featured spots filled: care money in risk order, capped
-                   at each pet's remaining care goal before moving on */
+  careLeft = Math.round((careLeft + featLeft)*100)/100; featLeft = 0;
+  /* smooth care in US$0.50 steps (backtest: US$1 steps on a US$300 pool) */
+  const careGiven = new Map();
+  while(careLeft > 0){
+    let best = null, bestMarg = -1;
     for(const p of pool){
-      if(left <= 0) break;
-      const headroom = Math.max(0, Math.round((p.goal - p.raised)*100)/100);
+      const headroom = Math.round((p.goal - p.raised - (careGiven.get(p.id)||0))*100)/100;
       if(headroom <= 0) continue;
-      const give = Math.min(left, headroom);
-      addLine(p, give, "care");
-      left = Math.round((left-give)*100)/100;
+      const step = Math.min(0.5, careLeft, headroom);
+      const wait = Math.max(1, p.waitDays || 30), need = 2 * wait;
+      const base = p.raised + (careGiven.get(p.id)||0);
+      const marg = wait * (Math.exp(-base/need) - Math.exp(-(base+step)/need)) / step;
+      if(marg > bestMarg){ bestMarg = marg; best = {p, step}; }
     }
+    if(!best) break;
+    addLine(best.p, best.step, "care");
+    careGiven.set(best.p.id, Math.round(((careGiven.get(best.p.id)||0)+best.step)*100)/100);
+    careLeft = Math.round((careLeft-best.step)*100)/100;
   }
-  if(left > 0) addLine(pool[0], left, "care"); /* every goal met: highest risk */
-  return lines;
+  if(careLeft > 0){ /* every care goal met: featured queue, else top priority */
+    for(const p of pool){
+      if(careLeft <= 0) break;
+      const need = Math.round(Math.max(0, FEATURED - p.featured -
+        (lines.find(l=>l.pet.id===p.id)?.featAmt || 0))*100)/100;
+      if(need <= 0) continue;
+      const give = Math.min(careLeft, need);
+      addLine(p, give, "featured"); careLeft = Math.round((careLeft-give)*100)/100;
+    }
+    if(careLeft > 0) addLine(pool[0], careLeft, "care");
+  }
+  for(const l of lines){
+    const completes = l.featAmt > 0 && l.pet.featured + l.featAmt >= FEATURED - 0.001;
+    l.kind = completes && l.careAmt > 0 ? "completes+care"
+      : completes ? "completes"
+      : l.featAmt > 0 && l.careAmt > 0 ? "toward+care"
+      : l.featAmt > 0 ? "toward" : "care";
+  }
+  return lines.sort((a,b)=>byRisk(a.pet,b.pet));
 }
 function reasonFor(line, rank){
   const boost = line.photoAmt === 0 ? t("reason_boost") : "";
   const base = t("reason_base", {risk:line.risk, boost, days:line.days});
-  if(line.kind === "completes") return t("reason_completes", {base, name:esc(line.name)});
-  if(line.kind === "completes+care") return t("reason_completes_care", {base, care:money(line.careAmt||0)});
-  if(line.kind === "care") return t("reason_care", {base, name:esc(line.name)});
+  const split = t("reason_split", {feat:money(line.featAmt||0), care:money(line.careAmt||0)});
+  if(line.kind === "completes") return t("reason_completes", {base, name:esc(line.name)}) + split;
+  if(line.kind === "completes+care") return t("reason_completes_care", {base, care:money(line.careAmt||0)}) + split;
+  if(line.kind === "care") return t("reason_care", {base, name:esc(line.name)}) + split;
   return t("reason_toward", {base, name:esc(line.name), after:money(line.featuredAfter),
-    next: rank===0 ? "" : t("reason_next")});
+    next: rank===0 ? "" : t("reason_next")}) + split;
 }
 
 /* ---------- rendering ---------- */
@@ -885,11 +958,12 @@ function renderHero(){
   const pets = state.pets;
   const longStay = pets.filter(p=>p.days>100).length;
   const featured = pets.filter(p=>p.featured>=FEATURED).length;
-  const raised = pets.reduce((sum,p)=>sum+p.raised,0);
+  const careRaised = pets.reduce((sum,p)=>sum+p.raised,0);
+  const featRaised = pets.reduce((sum,p)=>sum+p.featured,0);
   $("#hero-stats").innerHTML = `
     <div><b>${longStay} of ${pets.length}</b><span>${t("hero_long")}</span></div>
     <div><b>${featured}</b><span>${t("hero_featured")}</span></div>
-    <div><b>${money(raised)}</b><span>${t("hero_raised")}</span></div>`;
+    <div><b>${money(careRaised+featRaised)}</b><span>${t("hero_raised",{care:money(careRaised), feat:money(featRaised)})}</span></div>`;
   $("#longest-sub").textContent = t("longest_sub", {pool:pets.length});
 }
 function renderCards(){
@@ -912,12 +986,14 @@ function renderCards(){
         <p class="story">${esc(lang==="ms" && p.storyMs ? p.storyMs : p.story)}</p>
         <div class="risk-row"><span>${t("risk_label")}</span><b>${p.risk} / 100</b></div>${(p.m&&p.m.PhotoAmt===0)?`<div class="feat-note">${t("nophoto_note")}</div>`:""}
         <div class="meter" role="progressbar" aria-label="${t("risk_label")} — ${esc(p.name)}" aria-valuenow="${p.risk}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.risk}%"></i></div>
-        <div class="risk-row"><span>${t("featured_spot")}</span><b>${money(p.featured)} of $25</b></div>
+        <div class="risk-row"><span>${t("featured_spot")}</span><b>${money(p.featured)} of US$25</b></div>
         <div class="meter sage" role="progressbar" aria-label="${t("featured_spot")} — ${esc(p.name)}" aria-valuenow="${Math.round(p.featured/FEATURED*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div>
         <div class="photo-rank">${t("photo_rank",{rank:photoRank(p,state.pets).rank, of:state.pets.length,
           fix: advice.length ? t("fix_part",{tips:advice.join("; ")}) : t("nothing_fix")})}</div>
         <div class="feat-note">${featNote}</div>
-        <button class="share-btn" type="button" onclick="sharePet('${p.id}')">${t("share_pet",{name:esc(p.name)})}</button>
+        <div class="share-row" style="margin-top:4px"><button class="share-btn" type="button" onclick="sharePet('${p.id}')">${t("share_pet",{name:esc(p.name)})}</button>
+        <button class="share-btn" type="button" onclick="contactPet('${p.id}')">${t("contact_pet")}</button></div>
+        <p class="fine" id="contact-${p.id}" role="status"></p>
       </div>
     </article>`;}).join("");
   const top = queue[0] || top3[0];
@@ -934,11 +1010,12 @@ function renderLedger(){
   const queue = pets.filter(p=>p.featured<FEATURED);
   const raised = pets.reduce((sum,p)=>sum+p.raised,0);
   const goal = pets.reduce((sum,p)=>sum+p.goal,0);
+  const featTotal = pets.reduce((sum,p)=>sum+p.featured,0);
   const donated = state.donations.reduce((sum,d)=>sum+d.amt,0);
   $("#totals").innerHTML = `
     <div class="total"><b>${pets.length}</b><span>${t("tot_pets")}</span></div>
     <div class="total"><b>${money(raised)} / ${money(goal)}</b><span>${t("tot_raised")}</span></div>
-    <div class="total"><b>${pets.filter(p=>p.featured>=FEATURED).length} / ${pets.length}</b><span>${t("tot_featured")}</span></div>
+    <div class="total"><b>${money(featTotal)} / ${money(FEATURED*pets.length)}</b><span>${t("tot_featured",{n:pets.filter(p=>p.featured>=FEATURED).length, of:pets.length})}</span></div>
     <div class="total"><b>${money(donated)}</b><span>${t("tot_donated",{n:state.donations.length})}</span></div>`;
   $("#ledger-body").innerHTML = pets.map(p=>{
     const [cls,label] = statusOf(p, queue);
@@ -946,7 +1023,7 @@ function renderLedger(){
       <td><span class="pname">${esc(p.name)}</span><div class="pmeta">${trAttr(p.species)} · ${p.age<1?t("age_mo",{n:Math.round(p.age*12)}):t("age_yrs",{n:p.age})} · ${trAttr(p.size)} · ${esc(trAttr(p.color))}</div></td>
       <td data-label="${t("th_waiting")}">${t("days_cell",{d:p.days})}</td>
       <td data-label="${t("th_risk")}"><b>${p.risk}</b>/100${(p.m&&p.m.PhotoAmt===0)?`<div class="pmeta">${t("nophoto_priority")}</div>`:""}</td>
-      <td data-label="${t("th_featured")}">${money(p.featured)} / $25<div class="mini-meter"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div></td>
+      <td data-label="${t("th_featured")}">${money(p.featured)} / US$25<div class="mini-meter"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div></td>
       <td data-label="${t("th_goal")}">${money(p.goal)}</td><td data-label="${t("th_raised")}">${money(p.raised)}</td>
       <td data-label="${t("th_status")}"><span class="status ${cls}">${label}</span></td></tr>`;
   }).join("");
@@ -1002,9 +1079,9 @@ const I18N = {
     "nav_ledger":"Ledger",
     "eyebrow":"For the pets everyone scrolls past",
     "h1":"Cute pets get funded.<br><em>Long-stay pets get overlooked.</em>",
-    "lede":"We predict who will wait the longest, then split every donation where it shortens the wait most — filling each highest-risk pet's <b>$25 featured spot</b> first, so a small gift can finish a job instead of being spread too thin to matter.",
-    "longest":"This week's longest waits",
-    "cover":"Cover a week of waiting",
+    "lede":"We predict who is most at risk of waiting longest, then split every gift <b>60% to featured placement</b> (US$25 ≈ RM118 a week, highest risk first) and <b>40% to daily care</b> by marginal benefit — the same rule our backtest evaluates.",
+    "longest":"Most at risk this week",
+    "cover":"Split a gift: featured + care",
     "sandbox":"Sandbox checkout",
     "shelter_h":"Add a pet, see its wait",
     "ledger_h":"The open ledger",
@@ -1014,45 +1091,45 @@ const I18N = {
     "listing_sub":"A completeness check and copy you can paste anywhere — English and Bahasa Melayu. Generated from the form, no AI text service, nothing uploaded.",
     "donate":"Donate {amt} (sandbox)",
     "donate_mo":"Give {amt} / month (sandbox)",
-    "freq_once":"One gift of {amt} covers about {days} days of care and goes to the highest-risk pet first.",
-    "freq_mo":"{amt}/month = {yr}/year — about {days} days of care a year, or {spots} featured weeks. Predictable monthly gifts let rescuers plan instead of hoping. Cancel anytime; each month you get a report naming the featured spot you filled (sandbox: no payment, no email collected).",
-    "fee":"If this were live: processing ≈ {fee} (2.9% + $0.30), {net} reaches rescuers, platform cut $0. Sandbox allocates the full {amt} so you can audit the split.",
+    "freq_once":"{amt} ({rm}): {feat} completes featured spots in priority order, {care} goes to care (≈{days} care-days at the demo rate).",
+    "freq_mo":"{amt}/month = {yr}/year: {feat}/year to featured spots (≈{spots} featured weeks) and {care}/year to care (≈{days} care-days). Predictable monthly gifts let rescuers plan. Cancel anytime (sandbox: no payment, no email collected).",
+    "fee":"If this were live: gateway processing ≈ {fee} (2.9% + US$0.30 per gift), {net} reaches rescuers, platform cut US$0. Pooling before payout would not reduce this per-gift fee. Sandbox allocates the full {amt} so you can audit the split.",
     "share_pet":"Share {name}",
     "share_result":"Share this split",
     "copy_receipt":"Copy receipt",
     "copied":"Copied — paste it anywhere.",
     "shared":"Thanks for sharing.",
-    "result_once":"Your {amt} covers about {days} days of care — split like this:",
-    "result_mo":"Your {amt}/month starts like this — and repeats where the wait is longest:",
+    "result_once":"Your {amt} split 60/40 — featured + care (≈{days} care-days):",
+    "result_mo":"Your {amt}/month starts like this (60% featured / 40% care) — and repeats where risk is highest:",
     "mb":"{name} is {away} from a featured week",
-    "mb_done":"{name} is featured — next dollar goes to the queue",
+    "mb_done":"{name} is featured — featured tranche moves to the next spot",
     "mb_btn":"Give {amt}",
     "demo_strip":"Prototype · <b>Synthetic demo data, real trained model</b> — every pet here is invented, every payment is a sandbox. No real money moves.",
     "brand_sub":"Fund the wait, not just the cute",
     "nav_aria":"Sections",
     "lang_aria":"Language / Bahasa",
-    "how_aria":"How your dollar is split",
+    "how_aria":"How your gift is split",
     "freq_aria":"Giving frequency",
     "amt_aria":"Donation amount",
     "table_aria":"Pet funding pool",
     "figcaption":"Waiting is mostly this: being looked past. Photo: Nhandler, CC BY 2.5, via Wikimedia Commons. Demo pets below are synthetic; photos are licensed stock, not the animals named.",
     "how1t":"Rank by waiting risk",
     "how1":"Every pet is scored on how likely it is to wait over 100 days.",
-    "how2t":"Fill the featured spot first",
-    "how2":"$25 buys a week of featured placement. Top up the highest-risk pet, then the next — never sprinkle.",
+    "how2t":"60% featured, 40% care",
+    "how2":"US$25 (≈RM118) buys a featured week. 60% of each gift completes featured spots in risk order; 40% goes to care where the next dollar helps most.",
     "how3t":"Show the receipt",
     "how3":"Exactly who got what, and why, in the public ledger.",
-    "longest_sub":"The three highest-risk pets in a pool of {pool} synthetic demo pets.",
-    "donate_p1":"Care costs about <b>$0.80 a day</b> per pet in this demo. Pick an amount and watch the allocator split it across the pool — highest risk first, featured spots filled before anything else.",
+    "longest_sub":"The three highest allocation-priority pets (model risk + no-photo boost) in a pool of {pool} synthetic demo pets.",
+    "donate_p1":"All amounts are <b>US$</b> (demo rate US$1 ≈ RM4.70, so a featured week is US$25 ≈ RM118; adoption fees stay RM as in the source data). Demo care costs <b>US$0.80/day</b> (≈RM3.76). Every gift splits <b>60% featured / 40% care</b>.",
     "donate_p2":"No card, no charge, no real pet. This is the exact flow a live version would run, with the payment step simulated.",
     "days4":"~4 days of care",
     "days6":"~6 days of care",
     "days13":"~13 days of care",
-    "custom_label":"Or your own amount ($)",
-    "guardrails":"Demo guardrails: $1–$500 per gift. In production, funds would go directly to the rescuer's account with zero platform cut; payment processing (assumed 2.9% + $0.30) would be shown on the receipt.",
+    "custom_label":"Or your own amount (US$1–500)",
+    "guardrails":"Demo guardrails: US$1–500 per gift. In production, funds would go directly to the verified rescuer with zero platform cut; gateway processing (assumed 2.9% + US$0.30 per gift) is shown on the receipt — pooling gifts before payout does not reduce that per-gift fee.",
     "hero_long":"demo pets waiting over 100 days",
     "hero_featured":"featured spots filled this week",
-    "hero_raised":"raised in the pool so far",
+    "hero_raised":"care {care} + featured {feat} in the pool (demo seed + sandbox)",
     "days_waiting":"{d} days waiting",
     "queue_pos":"#{i} in the funding queue",
     "featured_week_short":"featured this week",
@@ -1060,7 +1137,7 @@ const I18N = {
     "age_mo":"{n} months",
     "risk_label":"Waiting-risk score (model)",
     "nophoto_note":"<b>No photos yet:</b> +5 allocation priority from our fairness audit — and a clear photo is the cheapest fix.",
-    "featured_spot":"Featured spot",
+    "featured_spot":"Featured spot (US$25 ≈ RM118)",
     "photo_rank":"Photo rank in this pool: <b>#{rank} of {of}</b> (relative only — count matters, composition little){fix}",
     "fix_part":" · Fix: {tips}.",
     "fix_part2":" Fix: {tips}.",
@@ -1072,8 +1149,8 @@ const I18N = {
     "tip_single":"one animal per frame",
     "tip_sharp":"retake blurry shots in daylight",
     "tip_eye":"shoot at eye level, not from above",
-    "feat_featured":"<b>Featured this week.</b> The pool now fills the next unfilled spot in risk order.",
-    "feat_first":"<b>{away} away</b> from a featured week — the next donations fill {name} first.",
+    "feat_featured":"<b>Featured this week.</b> The 60% featured tranche now completes the next unfilled spot in priority order.",
+    "feat_first":"<b>{away} away</b> from a featured week — the featured tranche fills {name} first.",
     "feat_queue":"<b>{away} away</b> from a featured week — #{pos} in line for a featured spot.",
     "sp_dog":"Dog",
     "sp_cat":"Cat",
@@ -1135,53 +1212,53 @@ const I18N = {
     "add_btn":"Add to the pool",
     "score_h":"Waiting-risk score",
     "demo_label":"Trained model, in your browser",
-    "score_intro":"The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386, calibration ECE 0.008, grouped validation), running locally — no server sees this pet. Below: what moves the score, from the model itself.",
-    "how_read":"<b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (ECE 0.008 after a Platt layer, nested grouped validation; the raw blend was 0.020). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.",
+    "score_intro":"The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value口径, pooled ECE 0.0078; per-fold ECE 0.020–0.054), running locally — no inference server sees this pet.",
+    "how_read":"<b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (pooled ECE 0.0078 after a Platt layer, nested grouped validation; per-fold 0.020–0.054; raw blend pooled 0.019). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.",
     "listing_label":"Listing copy (EN + BM)",
     "copy_listing":"Copy listing",
     "draft_default":"Draft auto-saves in this browser as you type.",
-    "ledger_sub":"Every pet, every dollar, every reason. Sorted by waiting risk — the order the allocator pays in.",
+    "ledger_sub":"Every pet, every US dollar, every reason. Sorted by allocation priority (model risk +5 if no photos). Totals separate care raised, featured filled, and your sandbox gifts; seed amounts are demo starting balances.",
     "th_pet":"Pet",
     "th_waiting":"Waiting",
     "th_risk":"Risk",
-    "th_featured":"Featured spot ($25)",
-    "th_goal":"Goal",
-    "th_raised":"Raised",
+    "th_featured":"Featured spot (US$25)",
+    "th_goal":"Care goal",
+    "th_raised":"Care raised",
     "th_status":"Status",
     "export_btn":"Export ledger (CSV)",
     "reset_btn":"Reset demo",
     "ledger_note":"Your sandbox donations and added pets are saved in this browser (localStorage) and survive a refresh. Reset restores the original 24 synthetic pets.",
     "history_h":"Sandbox donation history",
     "tot_pets":"pets in the pool",
-    "tot_raised":"raised toward care goals",
-    "tot_featured":"featured spots filled",
+    "tot_raised":"care raised / care goals",
+    "tot_featured":"featured filled ({n}/{of} spots complete)",
     "tot_donated":"sandbox donations by you ({n})",
     "status_featured":"Featured this week",
-    "status_next":"Next dollar goes here",
+    "status_next":"Next featured tranche here",
     "status_waiting":"In queue",
     "days_cell":"{d} days",
     "nophoto_priority":"no-photo +5 priority",
     "pledge_none":"No monthly pledges yet — monthly gifts are what let rescuers plan featured weeks ahead.",
-    "pledge_sum":"Monthly pledges (sandbox): {mo}/month from {n} {pledges} = {yr}/year of predictable featured spots.","pledge_one":"pledge","pledge_many":"pledges",
+    "pledge_sum":"Monthly pledges (sandbox): {mo}/month from {n} {pledges} = {yr}/year, split 60% featured / 40% care each month.","pledge_one":"pledge","pledge_many":"pledges",
     "history_none":"No sandbox donations yet — make one on the Give tab and it will appear here, split and explained.",
     "history_line":"{amt}{freq} sandbox gift{receipt} → {split} ({when})",
     "per_month":"/month",
-    "result_sub_first":"Highest waiting-risk first, featured spots filled before anything else. <b>{name} just earned a featured week.</b>",
-    "result_sub":"Highest waiting-risk first, featured spots filled before anything else. Every line below is in the public ledger.",
+    "result_sub_first":"60% featured tranche in priority order, 40% smooth care. <b>{name} just earned a featured week.</b> Every line is in the public ledger.",
+    "result_sub":"60% featured tranche in priority order, 40% smooth care. Every line below is in the public ledger.",
     "tag_complete":"Featured spot complete",
-    "assumption":"<b>Honest assumption:</b> we <i>assume</i> a featured week lifts a pet's visibility enough to shorten its wait — that effect has not been causally measured yet, and this demo does not promise an adoption. The notebook backtests the allocation rule under a range of assumed effects and reports where it stops helping. Care cost ({rate}/day) and the $25 featured price are demo parameters, shown so you can challenge them.",
-    "receipt_meta":"Receipt <b>{receipt}</b> · {kind} · if live, processing ≈ {fee}, {net} to rescuers, platform cut $0. Sandbox allocated the full {amt}.",
+    "assumption":"<b>Honest assumption:</b> we <i>assume</i> a featured week lifts visibility enough to shorten the wait — not causally measured, no adoption promised. The backtest reports where the 60/40 rule loses (featured effect zero + adversarial worlds). Care price ({rate}/day), US$25 featured price and RM rate are labelled demo parameters.",
+    "receipt_meta":"Receipt <b>{receipt}</b> · {kind} · if live, gateway ≈ {fee} per gift, {net} to rescuers, platform cut US$0. Sandbox allocated the full {amt}.",
     "kind_monthly":"monthly pledge (sandbox — cancel anytime in a live version; monthly report would name the featured spot you filled)",
     "kind_once":"one-time gift",
     "see_ledger":"See it in the ledger →",
     "reason_boost":" · no-photo boost +5 (audit: photo-less listings wait longest)",
     "reason_base":"Risk {risk}/100{boost} · waiting {days} days",
-    "reason_completes":"{base} — this finishes {name}'s $25 featured spot for the week.",
-    "reason_completes_care":"{base} — featured spot finished, the remaining {care} goes to daily care.",
-    "reason_care":"{base} — every featured spot and care goal ahead is filled, so this goes to {name}'s care.",
-    "reason_toward":"{base} — moves {name} to {after} of the $25 featured spot{next}.",
+    "reason_completes":"{base} — featured tranche finishes {name}'s US$25 featured spot.",
+    "reason_completes_care":"{base} — featured spot finished; care tranche adds {care} to daily care.",
+    "reason_care":"{base} — care tranche to {name} by marginal benefit (featured tranche went to higher-priority spots).",
+    "reason_toward":"{base} — featured tranche moves {name} to {after} of the US$25 featured spot{next}.",
     "reason_next":", next in line after the pets above",
-    "err_amt":"Please give between $1 and $500 in this sandbox (the cap is an anti-abuse guardrail).",
+    "err_amt":"Please give between US$1 and US$500 in this sandbox (the cap is an anti-abuse guardrail). The give button stays disabled until the amount is valid.",
     "err_rate":"Rate limit: too many gifts in a minute — flagged for review (anti-abuse demo). Wait a moment.",
     "err_name":"Give the pet a name first — adopters fall for names.",
     "err_dup":"This looks like a duplicate listing (same name and description) — duplicates are flagged for review. Submit again if it is genuinely a second pet.",
@@ -1190,7 +1267,7 @@ const I18N = {
     "band_moderate":"Moderate wait expected",
     "band_likely":"Likely adopted within weeks",
     "score_sub":"P(wait >100 days) = {risk}% · expected wait ≈ {days} days (class-midpoint estimate)",
-    "goal_box":"Suggested care goal: <b>{goal}</b><br>{days} expected days × {rate}/day, rounded. Plus a $25 featured spot the pool fills first if risk stays high.",
+    "goal_box":"Suggested care goal: <b>{goal}</b><br>{days} expected days × {rate}/day, rounded. Plus a US$25 featured spot funded by the 60% tranche if priority stays high.",
     "note_nophoto":"No photos: the audit found photo-less listings wait longest (62.5% over 100 days) and the model under-predicts them, so the pool adds +{boost} priority. Adding 3 photos would move the model score to {score}/100 — and a clear face-on photo is the cheapest fix there is.",
     "note_fewphotos":"Only {n} photo(s): with 5, the model score would be {score}/100.",
     "note_age":"Age 7 months–3 years was the peak long-stay band in the training data (~43%) — past the baby stage, not yet a senior story.",
@@ -1213,19 +1290,19 @@ const I18N = {
     "draft_saved":"Draft saved in this browser just now — safe to leave and come back.",
     "draft_restored":"Draft restored from this browser. Edit freely — it keeps saving as you type.",
     "copy_fail":"Copy failed — select the text and copy it manually.",
-    "join_head":"<b>{name} joined the pool</b> at #{rank} of {of} in the funding queue (model risk {risk}/100{boost}). The pool has re-ranked around {name}: if the next gift were $10, {rest}",
+    "join_head":"<b>{name} joined the pool</b> at #{rank} of {of} in allocation priority (model risk {risk}/100{boost}). If the next gift were US$10 (US$6 featured / US$4 care), {rest}",
     "join_boost":", +5 no-photo priority",
-    "join_gets":"<b>{name} would receive {amt}</b> toward the featured spot.",
+    "join_gets":"<b>{name} would receive {amt}</b> in total (featured + care tranches).",
     "join_ahead":"it would go to {list} first — higher-risk pets are still ahead.",
     "see_pet_ledger":"See {name} in the ledger →",
-    "share_pet_text":"{name} has waited {days} days (waiting-risk {risk}/100, synthetic demo pet). Long-Stay Lifeline fills the highest-risk pets' $25 featured spots first — every dollar named in a public ledger.",
-    "receipt_text":"Long-Stay Lifeline sandbox receipt {receipt}: {amt}{freq} → {split}. Highest waiting-risk first, $25 featured spots filled before anything else. Synthetic demo pets, no real money moved.",
+    "share_pet_text":"{name} has waited {days} days (waiting-risk {risk}/100, synthetic demo pet). Long-Stay Lifeline splits gifts 60% to US$25 featured spots in risk order and 40% to care — every dollar named in a public ledger.",
+    "receipt_text":"Long-Stay Lifeline sandbox receipt {receipt}: {amt}{freq} → {split}. Split 60% featured (US$25 spots, priority order) / 40% care. Synthetic demo pets, no real money moved.",
     "footer1":"<b>Long-Stay Lifeline</b> · prototype for AI Fur Good.<br>Synthetic demo data · sandbox payments · trained model scoring in your browser.",
-    "footer2":"Static page, zero servers: inference and allocation run in your browser.<br>Assumption on record: a featured week lifts visibility — effect size unvalidated; sensitivity bounds are in the evidence above, not promised.",
+    "footer2":"Static page, no inference server: scoring and allocation run in your browser; hosting egress and gateway fees are real costs (see evidence).<br>Assumption on record: a featured week lifts visibility — effect size unvalidated; sensitivity bounds are in the evidence above, not promised.",
     "tour_skip":"Skip tour",
     "tour1k":"Judge tour · step 1 of 4",
-    "tour1":"Give: three highest-risk pets, one threshold rule. Donate $5 and watch it fill the highest-risk pet's featured spot first instead of sprinkling. (Monthly giving and EN/BM are in the same box.)",
-    "tour1b":"Donate $5 (sandbox)",
+    "tour1":"Give: most-at-risk pets, one 60/40 rule. Donate US$5 and watch US$3 complete featured spots in priority order while US$2 goes to care. (Monthly giving and EN/BM are in the same box.)",
+    "tour1b":"Donate US$5 (sandbox)",
     "tour2k":"Judge tour · step 2 of 4",
     "tour2":"See the allocation: every dollar named, every reason stated, a receipt you can copy or share, and the featured-spot assumption labeled as an assumption — not a promise.",
     "tour2b":"Next: add a pet →",
@@ -1236,10 +1313,36 @@ const I18N = {
     "tour4":"Ledger: every pet, dollar and pledge in the open, exportable as CSV. Below it, the evidence section states the model numbers and their limits. That is the whole product.",
     "tour4b":"See the ledger →",
     "tour_done_k":"Judge tour · done",
-    "tour_done":"That's the whole product: predict the wait, fill featured spots in risk order, publish the ledger. Explore freely — Reset demo in the Ledger restores the original pool.",
+    "tour_done":"That is the whole product: predict the wait, split gifts 60% featured / 40% care in priority order, publish the ledger. Explore freely — Reset demo in the Ledger restores the original pool.",
     "tour_finish":"Finish",
     "tour_dup":"This pet is already in the pool — the duplicate check stopped a second copy. Edit the name or description, or submit again to confirm a genuine second pet, then continue the tour.",
-    "tour_rate":"The anti-abuse rate limit is active (5 gifts a minute), so this step could not donate. Wait a moment, then continue."
+    "tour_rate":"The anti-abuse rate limit is active (5 gifts a minute), so this step could not donate. Wait a moment, then continue.",
+    "split3":"US$1.80 featured · US$1.20 care",
+    "split5":"US$3 featured · US$2 care",
+    "split10":"US$6 featured · US$4 care",
+    "mb_btn_mo":"Give {amt}/mo",
+    "feat_short":"featured",
+    "care_short":"care",
+    "reason_split":" [featured {feat} + care {care}]",
+    "ev_h":"The evidence, with its limits",
+    "ev_details":"Numbers, assumptions and where this loses",
+    "f_upload_l":"Photos (preview only — nothing is uploaded)",
+    "upload_hint":"Picking photos previews the first one here and sets the photo count. Files stay on this device; a resized copy is kept only in this browser if you add the pet.",
+    "f_contact_l":"Rescuer contact for adopters (optional placeholder)",
+    "contact_hint":"Demo placeholder: in production this is revealed only after rescuer verification. Left blank, listing copy shows “[rescuer contact to add]”.",
+    "contact_pet":"Contact / adopt",
+    "contact_shown":"Rescuer contact (demo): {contact}",
+    "contact_placeholder":"Contact placeholder: {name}’s rescuer contact would appear here after verification in production — no real contact in this demo.",
+    "reset_confirm":"Reset the demo? This clears your sandbox donations, added pets and draft in this browser and restores the original 24 synthetic pets.",
+    "err_head":"Please fix these before adding the pet:",
+    "err_age":"Age must be 0–300 months.",
+    "err_days":"Days waiting must be 0–2000.",
+    "err_fee":"Adoption fee must be RM0–3000.",
+    "err_qty":"Listing quantity must be a whole number 1–20.",
+    "err_photos":"Photo count must be a whole number 0–30.",
+    "err_videos":"Video count must be a whole number 0–8.",
+    "err_desc":"Description needs at least 20 characters so adopters can picture the pet.",
+    "warn_breed":"Breed not in the model label list — it will be scored as unknown/mixed. Pick from the suggestions if possible."
   },
   ms:{
     "skip":"Langkau ke kandungan",
@@ -1249,9 +1352,9 @@ const I18N = {
     "nav_ledger":"Lejar",
     "eyebrow":"Untuk haiwan yang sering terlepas pandang",
     "h1":"Haiwan comel mudah dapat dana.<br><em>Haiwan yang lama menunggu sering terabai.</em>",
-    "lede":"Kami ramal siapa akan menunggu paling lama, kemudian bahagikan setiap sumbangan ke tempat yang paling memendekkan penantian — mengisi <b>tempat istimewa $25</b> haiwan berisiko tertinggi dahulu, supaya sumbangan kecil dapat menyiapkan satu tugas dan tidak tersebar terlalu nipis.",
-    "longest":"Penantian paling lama minggu ini",
-    "cover":"Biayai seminggu penantian",
+    "lede":"Kami ramal siapa paling berisiko menunggu paling lama, kemudian bahagikan setiap sumbangan <b>60% ke tempat istimewa</b> (US$25 ≈ RM118 seminggu, risiko tertinggi dahulu) dan <b>40% ke penjagaan harian</b> — peraturan sama yang diuji dalam backtest kami.",
+    "longest":"Paling berisiko minggu ini",
+    "cover":"Bahagi sumbangan: istimewa + penjagaan",
     "sandbox":"Pembayaran sandbox",
     "shelter_h":"Tambah haiwan, lihat penantiannya",
     "ledger_h":"Lejar terbuka",
@@ -1261,45 +1364,45 @@ const I18N = {
     "listing_sub":"Semakan kelengkapan dan teks yang boleh ditampal di mana-mana — Bahasa Inggeris dan Bahasa Melayu. Dijana daripada borang, tanpa perkhidmatan teks AI, tiada apa dimuat naik.",
     "donate":"Sumbang {amt} (sandbox)",
     "donate_mo":"Sumbang {amt} / bulan (sandbox)",
-    "freq_once":"Sumbangan {amt} membiayai kira-kira {days} hari penjagaan dan pergi kepada haiwan berisiko tertinggi dahulu.",
-    "freq_mo":"{amt}/bulan = {yr}/tahun — kira-kira {days} hari penjagaan setahun, atau {spots} minggu istimewa. Sumbangan bulanan yang tetap membolehkan penyelamat merancang. Boleh batal bila-bila masa; setiap bulan anda terima laporan yang menamakan tempat istimewa yang anda isi (sandbox: tiada bayaran, tiada e-mel dikumpul).",
-    "fee":"Jika ini sebenar: kos pemprosesan ≈ {fee} (2.9% + $0.30), {net} sampai kepada penyelamat, potongan platform $0. Sandbox membahagikan penuh {amt} supaya anda boleh menyemak bahagiannya.",
+    "freq_once":"{amt} ({rm}): {feat} menyiapkan tempat istimewa ikut keutamaan, {care} ke penjagaan (≈{days} hari penjagaan pada kadar demo).",
+    "freq_mo":"{amt}/bulan = {yr}/tahun: {feat}/tahun ke tempat istimewa (≈{spots} minggu istimewa) dan {care}/tahun ke penjagaan (≈{days} hari penjagaan). Sumbangan bulanan tetap membolehkan penyelamat merancang. Boleh batal bila-bila masa (sandbox: tiada bayaran).",
+    "fee":"Jika sebenar: kos gerbang ≈ {fee} (2.9% + US$0.30 setiap sumbangan), {net} sampai ke penyelamat, potongan platform US$0. Mengumpul sebelum bayaran tidak mengurangkan yuran ini. Sandbox membahagikan penuh {amt}.",
     "share_pet":"Kongsi {name}",
     "share_result":"Kongsi pembahagian ini",
     "copy_receipt":"Salin resit",
     "copied":"Disalin — tampal di mana-mana.",
     "shared":"Terima kasih kerana berkongsi.",
-    "result_once":"{amt} anda membiayai kira-kira {days} hari penjagaan — dibahagikan begini:",
-    "result_mo":"{amt}/bulan anda bermula begini — dan berulang di tempat penantian paling lama:",
+    "result_once":"{amt} anda dibahagi 60/40 — istimewa + penjagaan (≈{days} hari penjagaan):",
+    "result_mo":"{amt}/bulan anda bermula begini (60% istimewa / 40% penjagaan) — dan berulang di tempat risiko tertinggi:",
     "mb":"{name} hanya {away} lagi untuk minggu istimewa",
-    "mb_done":"{name} sudah istimewa — dolar seterusnya ke barisan",
+    "mb_done":"{name} sudah istimewa — bahagian istimewa ke tempat seterusnya",
     "mb_btn":"Beri {amt}",
     "demo_strip":"Prototaip · <b>Data demo sintetik, model terlatih sebenar</b> — setiap haiwan di sini rekaan, setiap bayaran sandbox. Tiada wang sebenar bergerak.",
     "brand_sub":"Biayai penantian, bukan sekadar yang comel",
     "nav_aria":"Bahagian",
     "lang_aria":"Bahasa / Language",
-    "how_aria":"Cara dolar anda dibahagi",
+    "how_aria":"Cara sumbangan anda dibahagi",
     "freq_aria":"Kekerapan memberi",
     "amt_aria":"Jumlah sumbangan",
     "table_aria":"Kumpulan dana haiwan",
     "figcaption":"Menunggu selalunya begini: dipandang sepi. Foto: Nhandler, CC BY 2.5, melalui Wikimedia Commons. Haiwan demo di bawah sintetik; foto stok berlesen, bukan haiwan yang dinamakan.",
     "how1t":"Susun ikut risiko menunggu",
     "how1":"Setiap haiwan dinilai kemungkinan menunggu melebihi 100 hari.",
-    "how2t":"Isi tempat istimewa dahulu",
-    "how2":"$25 membeli seminggu penempatan istimewa. Tambah untuk haiwan berisiko tertinggi, kemudian yang seterusnya — jangan tabur nipis.",
+    "how2t":"60% istimewa, 40% penjagaan",
+    "how2":"US$25 (≈RM118) membeli seminggu tempat istimewa. 60% setiap sumbangan menyiapkan tempat istimewa ikut susunan risiko; 40% ke penjagaan di tempat dolar seterusnya paling membantu.",
     "how3t":"Tunjuk resit",
     "how3":"Tepat siapa dapat berapa, dan mengapa, dalam lejar terbuka.",
-    "longest_sub":"Tiga haiwan berisiko tertinggi dalam kumpulan {pool} haiwan demo sintetik.",
-    "donate_p1":"Kos penjagaan kira-kira <b>$0.80 sehari</b> seekor dalam demo ini. Pilih jumlah dan lihat pengagih membahagikannya — risiko tertinggi dahulu, tempat istimewa diisi sebelum yang lain.",
+    "longest_sub":"Tiga haiwan keutamaan agihan tertinggi (risiko model + keutamaan tanpa foto) dalam kumpulan {pool} haiwan demo sintetik.",
+    "donate_p1":"Semua jumlah dalam <b>US$</b> (kadar demo US$1 ≈ RM4.70, jadi seminggu istimewa US$25 ≈ RM118; yuran adopsi kekal RM seperti data asal). Penjagaan demo <b>US$0.80/hari</b> (≈RM3.76). Setiap sumbangan dibahagi <b>60% istimewa / 40% penjagaan</b>.",
     "donate_p2":"Tiada kad, tiada caj, tiada haiwan sebenar. Ini aliran tepat versi sebenar, dengan langkah bayaran disimulasi.",
     "days4":"~4 hari penjagaan",
     "days6":"~6 hari penjagaan",
     "days13":"~13 hari penjagaan",
-    "custom_label":"Atau jumlah anda sendiri ($)",
-    "guardrails":"Pengawal demo: $1–$500 setiap sumbangan. Dalam pengeluaran, dana terus ke akaun penyelamat tanpa potongan platform; kos pemprosesan (andaian 2.9% + $0.30) ditunjuk pada resit.",
+    "custom_label":"Atau jumlah anda sendiri (US$1–500)",
+    "guardrails":"Pengawal demo: US$1–500 setiap sumbangan. Dalam pengeluaran, dana terus ke penyelamat disahkan tanpa potongan platform; kos gerbang (andaian 2.9% + US$0.30 setiap sumbangan) ditunjuk pada resit — mengumpul sumbangan sebelum bayaran tidak mengurangkan yuran setiap sumbangan itu.",
     "hero_long":"haiwan demo menunggu melebihi 100 hari",
     "hero_featured":"tempat istimewa diisi minggu ini",
-    "hero_raised":"terkumpul dalam kumpulan setakat ini",
+    "hero_raised":"penjagaan {care} + istimewa {feat} dalam kumpulan (seed demo + sandbox)",
     "days_waiting":"{d} hari menunggu",
     "queue_pos":"#{i} dalam barisan dana",
     "featured_week_short":"istimewa minggu ini",
@@ -1307,7 +1410,7 @@ const I18N = {
     "age_mo":"{n} bulan",
     "risk_label":"Skor risiko menunggu (model)",
     "nophoto_note":"<b>Belum ada foto:</b> +5 keutamaan agihan daripada audit keadilan kami — dan foto jelas ialah pembaikan termurah.",
-    "featured_spot":"Tempat istimewa",
+    "featured_spot":"Tempat istimewa (US$25 ≈ RM118)",
     "photo_rank":"Kedudukan foto dalam kumpulan ini: <b>#{rank} daripada {of}</b> (relatif sahaja — bilangan penting, komposisi sedikit){fix}",
     "fix_part":" · Betulkan: {tips}.",
     "fix_part2":" Betulkan: {tips}.",
@@ -1319,8 +1422,8 @@ const I18N = {
     "tip_single":"seekor haiwan setiap bingkai",
     "tip_sharp":"ambil semula gambar kabur pada cahaya siang",
     "tip_eye":"ambil pada paras mata, bukan dari atas",
-    "feat_featured":"<b>Istimewa minggu ini.</b> Kumpulan kini mengisi tempat istimewa seterusnya mengikut susunan risiko.",
-    "feat_first":"<b>{away} lagi</b> untuk minggu istimewa — sumbangan seterusnya mengisi {name} dahulu.",
+    "feat_featured":"<b>Istimewa minggu ini.</b> Bahagian 60% istimewa kini menyiapkan tempat seterusnya ikut keutamaan.",
+    "feat_first":"<b>{away} lagi</b> untuk minggu istimewa — bahagian istimewa mengisi {name} dahulu.",
     "feat_queue":"<b>{away} lagi</b> untuk minggu istimewa — #{pos} dalam barisan tempat istimewa.",
     "sp_dog":"Anjing",
     "sp_cat":"Kucing",
@@ -1382,53 +1485,53 @@ const I18N = {
     "add_btn":"Tambah ke kumpulan",
     "score_h":"Skor risiko menunggu",
     "demo_label":"Model terlatih, dalam pelayar anda",
-    "score_intro":"Model campuran sebenar daripada notebook kami — LightGBM ditambah model teks huraian dan lapisan penentukuran Platt (AUC 0.7586, QWK 0.386, ECE penentukuran 0.008, pengesahan berkumpulan), berjalan setempat — tiada pelayan melihat haiwan ini. Di bawah: apa yang menggerakkan skor, daripada model itu sendiri.",
-    "how_read":"<b>Cara membacanya:</b> skor hanya <i>menambah</i> sokongan — penempatan istimewa dan keutamaan dana. Ia tidak pernah digunakan untuk menyembunyi haiwan atau menurunkan kedudukannya untuk pengadopsi. Penentukuran rapat secara keseluruhan (ECE 0.008 selepas lapisan Platt, pengesahan berkumpulan bersarang; campuran mentah 0.020). Satu dapatan audit dibina ke dalam pengagih: iklan <b>tanpa foto</b> menunggu paling lama dalam data (62.5% penantian lama) dan model terkalibrasi masih kurang meramalnya kira-kira 6 mata, jadi haiwan tanpa foto mendapat +5 keutamaan dan gesaan menambah foto. Bulu hitam, sebaliknya, tiada penalti dalam data ini (28.1% lawan 27.9%) — kami tidak mendakwanya.",
+    "score_intro":"Model campuran sebenar daripada notebook kami — LightGBM ditambah model teks dan lapisan penentukuran Platt (AUC 0.7586, QWK 0.386, ECE terkumpul 0.0078; ECE setiap lipatan 0.020–0.054), berjalan setempat — tiada pelayan inferens melihat haiwan ini.",
+    "how_read":"<b>Cara membacanya:</b> skor hanya <i>menambah</i> sokongan — penempatan istimewa dan keutamaan dana. Ia tidak pernah digunakan untuk menyembunyi haiwan atau menurunkan kedudukannya untuk pengadopsi. Penentukuran rapat secara keseluruhan (ECE terkumpul 0.0078 selepas lapisan Platt, pengesahan berkumpulan bersarang; setiap lipatan 0.020–0.054). Satu dapatan audit dibina ke dalam pengagih: iklan <b>tanpa foto</b> menunggu paling lama dalam data (62.5% penantian lama) dan model terkalibrasi masih kurang meramalnya kira-kira 6 mata, jadi haiwan tanpa foto mendapat +5 keutamaan dan gesaan menambah foto. Bulu hitam, sebaliknya, tiada penalti dalam data ini (28.1% lawan 27.9%) — kami tidak mendakwanya.",
     "listing_label":"Teks iklan (EN + BM)",
     "copy_listing":"Salin iklan",
     "draft_default":"Draf disimpan automatik dalam pelayar ini semasa anda menaip.",
-    "ledger_sub":"Setiap haiwan, setiap dolar, setiap sebab. Disusun ikut risiko menunggu — susunan pengagih membayar.",
+    "ledger_sub":"Setiap haiwan, setiap dolar AS, setiap sebab. Disusun ikut keutamaan agihan (risiko model +5 jika tiada foto). Jumlah memisahkan penjagaan terkumpul, istimewa diisi, dan sumbangan sandbox anda.",
     "th_pet":"Haiwan",
     "th_waiting":"Menunggu",
     "th_risk":"Risiko",
-    "th_featured":"Tempat istimewa ($25)",
-    "th_goal":"Sasaran",
-    "th_raised":"Terkumpul",
+    "th_featured":"Tempat istimewa (US$25)",
+    "th_goal":"Sasaran penjagaan",
+    "th_raised":"Penjagaan terkumpul",
     "th_status":"Status",
     "export_btn":"Eksport lejar (CSV)",
     "reset_btn":"Set semula demo",
     "ledger_note":"Sumbangan sandbox dan haiwan tambahan anda disimpan dalam pelayar ini (localStorage) dan kekal selepas muat semula. Set semula memulihkan 24 haiwan sintetik asal.",
     "history_h":"Sejarah sumbangan sandbox",
     "tot_pets":"haiwan dalam kumpulan",
-    "tot_raised":"terkumpul ke arah sasaran penjagaan",
-    "tot_featured":"tempat istimewa diisi",
+    "tot_raised":"penjagaan terkumpul / sasaran",
+    "tot_featured":"istimewa diisi ({n}/{of} tempat siap)",
     "tot_donated":"sumbangan sandbox oleh anda ({n})",
     "status_featured":"Istimewa minggu ini",
-    "status_next":"Dolar seterusnya ke sini",
+    "status_next":"Bahagian istimewa seterusnya di sini",
     "status_waiting":"Dalam barisan",
     "days_cell":"{d} hari",
     "nophoto_priority":"tanpa foto +5 keutamaan",
     "pledge_none":"Belum ada ikrar bulanan — sumbangan bulanan membolehkan penyelamat merancang minggu istimewa lebih awal.",
-    "pledge_sum":"Ikrar bulanan (sandbox): {mo}/bulan daripada {n} {pledges} = {yr}/tahun tempat istimewa yang boleh dirancang.","pledge_one":"ikrar","pledge_many":"ikrar",
+    "pledge_sum":"Ikrar bulanan (sandbox): {mo}/bulan daripada {n} {pledges} = {yr}/tahun, dibahagi 60% istimewa / 40% penjagaan setiap bulan.","pledge_one":"ikrar","pledge_many":"ikrar",
     "history_none":"Belum ada sumbangan sandbox — buat satu pada tab Beri dan ia akan muncul di sini, dibahagi dan diterangkan.",
     "history_line":"{amt}{freq} sumbangan sandbox{receipt} → {split} ({when})",
     "per_month":"/bulan",
-    "result_sub_first":"Risiko menunggu tertinggi dahulu, tempat istimewa diisi sebelum yang lain. <b>{name} baru mendapat minggu istimewa.</b>",
-    "result_sub":"Risiko menunggu tertinggi dahulu, tempat istimewa diisi sebelum yang lain. Setiap baris di bawah ada dalam lejar terbuka.",
+    "result_sub_first":"Bahagian 60% istimewa ikut keutamaan, 40% penjagaan licin. <b>{name} baru mendapat minggu istimewa.</b> Setiap baris dalam lejar terbuka.",
+    "result_sub":"Bahagian 60% istimewa ikut keutamaan, 40% penjagaan licin. Setiap baris di bawah dalam lejar terbuka.",
     "tag_complete":"Tempat istimewa siap",
-    "assumption":"<b>Andaian jujur:</b> kami <i>mengandaikan</i> minggu istimewa meningkatkan keterlihatan haiwan cukup untuk memendekkan penantiannya — kesan itu belum diukur secara sebab-akibat, dan demo ini tidak menjanjikan adopsi. Notebook menguji peraturan agihan di bawah pelbagai andaian kesan dan melaporkan bila ia berhenti membantu. Kos penjagaan ({rate}/hari) dan harga istimewa $25 ialah parameter demo, ditunjuk supaya anda boleh mencabarnya.",
-    "receipt_meta":"Resit <b>{receipt}</b> · {kind} · jika sebenar, pemprosesan ≈ {fee}, {net} kepada penyelamat, potongan platform $0. Sandbox mengagihkan penuh {amt}.",
+    "assumption":"<b>Andaian jujur:</b> kami <i>mengandaikan</i> minggu istimewa meningkatkan keterlihatan cukup untuk memendekkan penantian — belum diukur secara sebab-akibat, tiada janji adopsi. Backtest melaporkan bila peraturan 60/40 kalah. Harga penjagaan ({rate}/hari), harga istimewa US$25 dan kadar RM ialah parameter demo berlabel.",
+    "receipt_meta":"Resit <b>{receipt}</b> · {kind} · jika sebenar, gerbang ≈ {fee} setiap sumbangan, {net} ke penyelamat, potongan platform US$0. Sandbox membahagikan penuh {amt}.",
     "kind_monthly":"ikrar bulanan (sandbox — batal bila-bila masa dalam versi sebenar; laporan bulanan akan menamakan tempat istimewa yang anda isi)",
     "kind_once":"sumbangan sekali sahaja",
     "see_ledger":"Lihat dalam lejar →",
     "reason_boost":" · keutamaan tanpa foto +5 (audit: iklan tanpa foto menunggu paling lama)",
     "reason_base":"Risiko {risk}/100{boost} · menunggu {days} hari",
-    "reason_completes":"{base} — ini menyiapkan tempat istimewa $25 {name} untuk minggu ini.",
-    "reason_completes_care":"{base} — tempat istimewa siap, bakinya {care} ke penjagaan harian.",
-    "reason_care":"{base} — semua tempat istimewa dan sasaran penjagaan di hadapan telah diisi, jadi ini ke penjagaan {name}.",
-    "reason_toward":"{base} — menggerakkan {name} ke {after} daripada tempat istimewa $25{next}.",
+    "reason_completes":"{base} — bahagian istimewa menyiapkan tempat istimewa US$25 {name}.",
+    "reason_completes_care":"{base} — tempat istimewa siap; bahagian penjagaan menambah {care} ke penjagaan harian.",
+    "reason_care":"{base} — bahagian penjagaan ke {name} ikut manfaat marginal (bahagian istimewa ke tempat keutamaan lebih tinggi).",
+    "reason_toward":"{base} — bahagian istimewa menggerakkan {name} ke {after} daripada tempat istimewa US$25{next}.",
     "reason_next":", seterusnya selepas haiwan di atas",
-    "err_amt":"Sila beri antara $1 dan $500 dalam sandbox ini (had ini pengawal anti-penyalahgunaan).",
+    "err_amt":"Sila beri antara US$1 dan US$500 dalam sandbox ini. Butang beri kekal dilumpuhkan sehingga jumlah sah.",
     "err_rate":"Had kadar: terlalu banyak sumbangan dalam seminit — ditanda untuk semakan (demo anti-penyalahgunaan). Tunggu sebentar.",
     "err_name":"Beri nama haiwan dahulu — pengadopsi jatuh hati pada nama.",
     "err_dup":"Ini kelihatan iklan pendua (nama dan huraian sama) — pendua ditanda untuk semakan. Hantar semula jika benar-benar haiwan kedua.",
@@ -1437,7 +1540,7 @@ const I18N = {
     "band_moderate":"Penantian sederhana dijangka",
     "band_likely":"Berkemungkinan diadopsi dalam beberapa minggu",
     "score_sub":"P(menunggu >100 hari) = {risk}% · jangkaan menunggu ≈ {days} hari (anggaran titik tengah kelas)",
-    "goal_box":"Sasaran penjagaan dicadangkan: <b>{goal}</b><br>{days} hari jangkaan × {rate}/hari, dibundarkan. Ditambah tempat istimewa $25 yang kumpulan isi dahulu jika risiko kekal tinggi.",
+    "goal_box":"Sasaran penjagaan dicadangkan: <b>{goal}</b><br>{days} hari jangkaan × {rate}/hari, dibundarkan. Ditambah tempat istimewa US$25 dibiayai bahagian 60% jika keutamaan kekal tinggi.",
     "note_nophoto":"Tiada foto: audit mendapati iklan tanpa foto menunggu paling lama (62.5% melebihi 100 hari) dan model kurang meramalnya, jadi kumpulan menambah +{boost} keutamaan. Menambah 3 foto akan menggerakkan skor model ke {score}/100 — dan foto muka yang jelas ialah pembaikan termurah.",
     "note_fewphotos":"Hanya {n} foto: dengan 5, skor model ialah {score}/100.",
     "note_age":"Umur 7 bulan–3 tahun ialah jalur penantian lama puncak dalam data latihan (~43%) — melepasi peringkat bayi, belum lagi cerita senior.",
@@ -1460,19 +1563,19 @@ const I18N = {
     "draft_saved":"Draf disimpan dalam pelayar ini sebentar tadi — selamat tinggal dan kembali.",
     "draft_restored":"Draf dipulihkan daripada pelayar ini. Edit bebas — ia terus disimpan semasa anda menaip.",
     "copy_fail":"Salin gagal — pilih teks dan salin secara manual.",
-    "join_head":"<b>{name} sertai kumpulan</b> pada #{rank} daripada {of} dalam barisan dana (risiko model {risk}/100{boost}). Kumpulan telah disusun semula di sekeliling {name}: jika sumbangan seterusnya $10, {rest}",
+    "join_head":"<b>{name} sertai kumpulan</b> pada #{rank} daripada {of} dalam keutamaan agihan (risiko model {risk}/100{boost}). Jika sumbangan seterusnya US$10 (US$6 istimewa / US$4 penjagaan), {rest}",
     "join_boost":", +5 keutamaan tanpa foto",
-    "join_gets":"<b>{name} akan menerima {amt}</b> ke arah tempat istimewa.",
+    "join_gets":"<b>{name} akan menerima {amt}</b> keseluruhannya (bahagian istimewa + penjagaan).",
     "join_ahead":"ia akan pergi ke {list} dahulu — haiwan berisiko lebih tinggi masih di hadapan.",
     "see_pet_ledger":"Lihat {name} dalam lejar →",
-    "share_pet_text":"{name} telah menunggu {days} hari (risiko menunggu {risk}/100, haiwan demo sintetik). Long-Stay Lifeline mengisi tempat istimewa $25 haiwan berisiko tertinggi dahulu — setiap dolar dinamakan dalam lejar terbuka.",
-    "receipt_text":"Resit sandbox Long-Stay Lifeline {receipt}: {amt}{freq} → {split}. Risiko menunggu tertinggi dahulu, tempat istimewa $25 diisi sebelum yang lain. Haiwan demo sintetik, tiada wang sebenar bergerak.",
+    "share_pet_text":"{name} telah menunggu {days} hari (risiko menunggu {risk}/100, haiwan demo sintetik). Long-Stay Lifeline membahagi sumbangan 60% ke tempat istimewa US$25 ikut risiko dan 40% ke penjagaan — setiap dolar dinamakan dalam lejar terbuka.",
+    "receipt_text":"Resit sandbox Long-Stay Lifeline {receipt}: {amt}{freq} → {split}. Bahagi 60% istimewa (tempat US$25, ikut keutamaan) / 40% penjagaan. Haiwan demo sintetik, tiada wang sebenar bergerak.",
     "footer1":"<b>Long-Stay Lifeline</b> · prototaip untuk AI Fur Good.<br>Data demo sintetik · bayaran sandbox · skor model terlatih dalam pelayar anda.",
-    "footer2":"Halaman statik, sifar pelayan: inferens dan agihan berjalan dalam pelayar anda.<br>Andaian direkodkan: minggu istimewa meningkatkan keterlihatan — saiz kesan belum disahkan; batas sensitiviti ada dalam bukti di atas, bukan dijanjikan.",
+    "footer2":"Halaman statik, tiada pelayan inferens: skor dan agihan berjalan dalam pelayar anda; kos hos dan yuran gerbang ialah kos sebenar (lihat bukti).<br>Andaian direkodkan: minggu istimewa meningkatkan keterlihatan — saiz kesan belum disahkan.",
     "tour_skip":"Langkau lawatan",
     "tour1k":"Lawatan juri · langkah 1 daripada 4",
-    "tour1":"Beri: tiga haiwan berisiko tertinggi, satu peraturan ambang. Sumbang $5 dan lihat ia mengisi tempat istimewa haiwan berisiko tertinggi dahulu, bukan menabur nipis. (Sumbangan bulanan dan EN/BM dalam kotak sama.)",
-    "tour1b":"Sumbang $5 (sandbox)",
+    "tour1":"Beri: haiwan paling berisiko, satu peraturan 60/40. Sumbang US$5 dan lihat US$3 menyiapkan tempat istimewa ikut keutamaan manakala US$2 ke penjagaan. (Bulanan dan EN/BM dalam kotak sama.)",
+    "tour1b":"Sumbang US$5 (sandbox)",
     "tour2k":"Lawatan juri · langkah 2 daripada 4",
     "tour2":"Lihat pembahagian: setiap dolar dinamakan, setiap sebab dinyatakan, resit boleh disalin atau dikongsi, dan andaian tempat istimewa dilabel sebagai andaian — bukan janji.",
     "tour2b":"Seterusnya: tambah haiwan →",
@@ -1483,10 +1586,36 @@ const I18N = {
     "tour4":"Lejar: setiap haiwan, dolar dan ikrar secara terbuka, boleh dieksport CSV. Di bawahnya, bahagian bukti menyatakan nombor model dan hadnya. Itu keseluruhan produk.",
     "tour4b":"Lihat lejar →",
     "tour_done_k":"Lawatan juri · siap",
-    "tour_done":"Itu keseluruhan produk: ramal penantian, isi tempat istimewa ikut susunan risiko, terbitkan lejar. Terokai bebas — Set semula demo dalam Lejar memulihkan kumpulan asal.",
+    "tour_done":"Itu keseluruhan produk: ramal penantian, bahagi sumbangan 60% istimewa / 40% penjagaan ikut keutamaan, terbitkan lejar. Set semula demo dalam Lejar memulihkan kumpulan asal.",
     "tour_finish":"Selesai",
     "tour_dup":"Haiwan ini sudah dalam kumpulan — semakan pendua menghalang salinan kedua. Edit nama atau huraian, atau hantar semula untuk sahkan haiwan kedua yang sebenar, kemudian teruskan lawatan.",
-    "tour_rate":"Had kadar anti-penyalahgunaan aktif (5 sumbangan seminit), jadi langkah ini tidak dapat menyumbang. Tunggu sebentar, kemudian teruskan."
+    "tour_rate":"Had kadar anti-penyalahgunaan aktif (5 sumbangan seminit), jadi langkah ini tidak dapat menyumbang. Tunggu sebentar, kemudian teruskan.",
+    "split3":"US$1.80 istimewa · US$1.20 penjagaan",
+    "split5":"US$3 istimewa · US$2 penjagaan",
+    "split10":"US$6 istimewa · US$4 penjagaan",
+    "mb_btn_mo":"Beri {amt}/bln",
+    "feat_short":"istimewa",
+    "care_short":"penjagaan",
+    "reason_split":" [istimewa {feat} + penjagaan {care}]",
+    "ev_h":"Bukti, dengan hadnya",
+    "ev_details":"Nombor, andaian dan bila ini kalah",
+    "f_upload_l":"Foto (pratonton sahaja — tiada dimuat naik)",
+    "upload_hint":"Memilih foto mempratonton yang pertama di sini dan menetapkan bilangan foto. Fail kekal pada peranti ini; salinan diubah saiz disimpan hanya dalam pelayar ini jika anda menambah haiwan.",
+    "f_contact_l":"Hubungan penyelamat untuk pengadopsi (tempat letak pilihan)",
+    "contact_hint":"Tempat letak demo: dalam pengeluaran ini didedah hanya selepas pengesahan penyelamat. Jika kosong, teks iklan menunjukkan “[rescuer contact to add]”.",
+    "contact_pet":"Hubungi / adopsi",
+    "contact_shown":"Hubungan penyelamat (demo): {contact}",
+    "contact_placeholder":"Tempat letak hubungan: hubungan penyelamat {name} akan muncul di sini selepas pengesahan dalam pengeluaran — tiada hubungan sebenar dalam demo ini.",
+    "reset_confirm":"Set semula demo? Ini memadam sumbangan sandbox, haiwan tambahan dan draf anda dalam pelayar ini dan memulihkan 24 haiwan sintetik asal.",
+    "err_head":"Sila betulkan ini sebelum menambah haiwan:",
+    "err_age":"Umur mesti 0–300 bulan.",
+    "err_days":"Hari menunggu mesti 0–2000.",
+    "err_fee":"Yuran adopsi mesti RM0–3000.",
+    "err_qty":"Bilangan dalam iklan mesti nombor bulat 1–20.",
+    "err_photos":"Bilangan foto mesti nombor bulat 0–30.",
+    "err_videos":"Bilangan video mesti nombor bulat 0–8.",
+    "err_desc":"Huraian perlu sekurang-kurangnya 20 aksara supaya pengadopsi dapat membayangkan haiwan.",
+    "warn_breed":"Baka tiada dalam senarai label model — ia akan diskor sebagai tidak diketahui/campuran. Pilih daripada cadangan jika boleh."
   }
 };
 let lang = "en";
@@ -1507,6 +1636,8 @@ function applyLang(l){
   document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
   $("#lang-en").setAttribute("aria-pressed", l==="en"); $("#lang-ms").setAttribute("aria-pressed", l==="ms");
   if(draftNoteKey) $("#draft-note").textContent = t(draftNoteKey);
+  const evEn=$("#ev-summary-en"), evMs=$("#ev-summary-ms");
+  if(evEn && evMs){ evEn.hidden = l==="ms"; evMs.hidden = l!=="ms"; }
   renderAll(); syncGiveBtn(); renderScore(); updatePhotoNote();
   if(typeof lastResult !== "undefined" && lastResult) renderResult();
   if(typeof lastJoin !== "undefined" && lastJoin) renderJoin();
@@ -1532,6 +1663,12 @@ function sharePet(id){
   shareText("Long-Stay Lifeline",
 t("share_pet_text",{name:p.name, days:p.days, risk:p.risk}));
 }
+function contactPet(id){
+  const p = state.pets.find(x=>x.id===id); if(!p) return;
+  const el = document.getElementById("contact-"+id);
+  if(el) el.textContent = p.contact ? t("contact_shown",{contact:p.contact})
+    : t("contact_placeholder",{name:p.name});
+}
 let lastReceipt = "";
 function shareResult(){ if(lastReceipt) shareText("Long-Stay Lifeline receipt", lastReceipt); }
 async function copyReceipt(){
@@ -1551,19 +1688,26 @@ function amtValid(amt){ return amt >= 1 && amt <= 500; }
 function syncGiveBtn(){
   const amt = currentAmt();
   const valid = amtValid(amt);
+  const customInvalid = customRaw()!=="" && !valid;
   $("#give-btn").textContent = t(freq==="monthly" ? "donate_mo" : "donate", {amt: money(amt)});
+  $("#give-btn").disabled = customInvalid;
+  $("#give-btn").setAttribute("aria-disabled", customInvalid ? "true" : "false");
   document.querySelectorAll(".amounts button").forEach(x =>
     x.setAttribute("aria-pressed", customRaw()==="" && +x.dataset.amt===chosen ? "true" : "false"));
-  $("#custom-amt").setAttribute("aria-invalid", customRaw()!=="" && !valid ? "true" : "false");
-  if(customRaw()!=="" && !valid) $("#give-err").textContent = t("err_amt");
+  $("#custom-amt").setAttribute("aria-invalid", customInvalid ? "true" : "false");
+  if(customInvalid) $("#give-err").textContent = t("err_amt");
   else if($("#give-err").textContent === t("err_amt")) $("#give-err").textContent = "";
   const shown = valid ? amt : chosen;
+  const feat = Math.round(shown*FEATURED_FRAC*100)/100, care = Math.round((shown-feat)*100)/100;
   const fee = Math.round((shown*0.029 + 0.30)*100)/100;
   $("#freq-note").textContent = freq==="monthly"
-    ? t("freq_mo", {amt:money(shown), yr:money(shown*12), days:Math.round(shown*12/CARE_PER_DAY), spots:Math.round(shown*12/FEATURED*10)/10})
-    : t("freq_once", {amt:money(shown), days:Math.round(shown/CARE_PER_DAY)});
+    ? t("freq_mo", {amt:money(shown), yr:money(shown*12), feat:money(feat*12), care:money(care*12),
+        days:Math.round(care*12/CARE_PER_DAY), spots:Math.round(feat*12/FEATURED*10)/10})
+    : t("freq_once", {amt:money(shown), feat:money(feat), care:money(care),
+        days:Math.round(care/CARE_PER_DAY), rm:rmApprox(shown)});
   $("#fee-note").textContent = t("fee", {fee:money(fee), net:money(Math.max(0,shown-fee)), amt:money(shown)});
-  $("#mb-give").textContent = t("mb_btn", {amt:money(shown)});
+  $("#mb-give").textContent = t(freq==="monthly" ? "mb_btn_mo" : "mb_btn", {amt:money(shown)});
+  $("#mb-give").disabled = customInvalid;
 }
 document.querySelectorAll("[data-freq]").forEach(b => b.addEventListener("click", () => {
   freq = b.dataset.freq;
@@ -1594,7 +1738,7 @@ try{ giftTimes = (JSON.parse(localStorage.getItem(GIFT_TIMES_KEY)||"[]")||[]).fi
 let lastResult = null;
 function renderResult(){
   const R = lastResult; if(!R) return;
-  const days = Math.round(R.amount / CARE_PER_DAY);
+  const days = Math.round((R.amount*(1-FEATURED_FRAC)) / CARE_PER_DAY);
   const first = R.lines[0];
   $("#result").innerHTML = `
     <h2 tabindex="-1">${t(R.freq==="monthly" ? "result_mo" : "result_once", {amt:money(R.amount), days})}</h2>
@@ -1607,7 +1751,7 @@ function renderResult(){
         <div class="alloc-thumb">${pet ? petThumb(pet) : ""}</div>
         <div class="who"><b>${esc(l.name)}</b>${l.kind.startsWith("completes")?`<span class="tag">${t("tag_complete")}</span>`:""}
           <div class="why">${reasonFor(l,i)}</div></div>
-        <div class="amt">${money(l.amt)}</div>
+        <div class="amt">${money(l.amt)}<div class="pmeta" style="font-size:12px;color:var(--ink2)">${money(l.featAmt||0)} ${t("feat_short")} · ${money(l.careAmt||0)} ${t("care_short")}</div></div>
       </div>`;}).join("")}
     <div class="assumption">${t("assumption",{rate:money(CARE_PER_DAY)})}</div>
     <div class="receipt-meta">${t("receipt_meta",{receipt:R.receipt,
@@ -1627,25 +1771,22 @@ function donate(amount){
   try{ localStorage.setItem(GIFT_TIMES_KEY, JSON.stringify(giftTimes)); }catch(e){}
   const lines = allocate(amount, state.pets);
   for(const l of lines){
-    const featDelta = Math.min(l.amt, Math.max(0, FEATURED - l.pet.featured));
-    const careDelta = Math.round((l.amt - featDelta)*100)/100;
-    l.pet.featured = Math.min(FEATURED, Math.round((l.pet.featured + featDelta)*100)/100);
-    l.pet.raised = Math.round((l.pet.raised + careDelta)*100)/100; /* featured $ is not care-goal $ */
-    l.careAmt = careDelta;
+    l.pet.featured = Math.min(FEATURED, Math.round((l.pet.featured + (l.featAmt||0))*100)/100);
+    l.pet.raised = Math.round((l.pet.raised + (l.careAmt||0))*100)/100; /* featured US$ is not care-goal US$ */
   }
   const receipt = "LSL-" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*36).toString(36).toUpperCase();
   const fee = Math.round((amount*0.029 + 0.30)*100)/100;
   state.donations.push({ amt: amount, freq, receipt, when: new Date().toLocaleString(),
-    lines: lines.map(l=>({name:l.pet.name, amt:l.amt})) });
+    lines: lines.map(l=>({name:l.pet.name, amt:l.amt, featAmt:l.featAmt||0, careAmt:l.careAmt||0})) });
   lastReceipt = t("receipt_text",{receipt, amt:money(amount),
     freq:freq==="monthly"?t("per_month"):"",
     split:lines.map(l=>`${l.pet.name} ${money(l.amt)}`).join(", ")});
   lastResult = { amount, freq, receipt, fee, lines: lines.map(l=>({
-    petId:l.pet.id, name:l.pet.name, amt:l.amt, kind:l.kind, careAmt:l.careAmt||0,
+    petId:l.pet.id, name:l.pet.name, amt:l.amt, kind:l.kind, featAmt:l.featAmt||0, careAmt:l.careAmt||0,
     risk:l.pet.risk, days:l.pet.days, photoAmt:l.pet.m ? l.pet.m.PhotoAmt : null,
     featuredAfter:l.pet.featured })) };
   save(); renderAll(); renderResult();
-  $("#result").scrollIntoView({behavior:scrollBehavior(), block:"center"});
+  $("#result").scrollIntoView({behavior:scrollBehavior(), block:"start"});
   const h = $("#result h2"); if(h) h.focus({preventScroll:true});
   return lines;
 }
@@ -1721,6 +1862,9 @@ function renderScore(){
   $("#score-sub").textContent = t("score_sub",{risk:s.risk, days:s.waitDays});
   $("#factor-list").innerHTML = s.notes.map(n=>`<li><span>${esc(n)}</span></li>`).join("");
   $("#goal-box").innerHTML = t("goal_box",{goal:money(s.goal), days:s.waitDays, rate:money(CARE_PER_DAY)});
+  const sr=$("#sticky-risk"), sb=$("#sticky-band");
+  if(sr && sb){ sr.textContent = s.risk + "/100";
+    sb.textContent = (f.name || t("new_pet")) + " · " + s.band + " · " + t("score_sub",{risk:s.risk, days:s.waitDays}); }
   renderListing(f, s);
   return {f, s};
 }
@@ -1749,15 +1893,16 @@ function renderListing(f, s){
   const careMs = {vaccinated:"divaksin", dewormed:"diberi ubat cacing", sterilized:"dimandulkan"};
   const feeEn = f.m.Fee > 0 ? `Adoption fee RM${f.m.Fee}. ` : "Free adoption. ";
   const feeMs = f.m.Fee > 0 ? `Yuran adopsi RM${f.m.Fee}. ` : "Adopsi percuma. ";
+  const contact = ($("#f-contact").value || "").trim() || "[rescuer contact to add]";
   $("#listing-copy").value =
 `${name} — ${ageTxt} ${species}, waiting ${f.days} days for a home.
 ${desc || "Gentle and ready for a home of their own."}
 ${doneCare.length ? "Care done: " + doneCare.join(", ") + ". " : ""}${feeEn}` +
-`Our waiting-risk model scores ${name} ${s.risk}/100 for a 100+ day wait, so this listing is in the Long-Stay Lifeline pool: small donations fill a $25 featured week first, and every dollar is named in a public ledger. Please share — the right home may simply not have seen ${name} yet.
+`Our waiting-risk model scores ${name} ${s.risk}/100 for a 100+ day wait, so this listing is in the Long-Stay Lifeline pool: gifts split 60% to a US$25 featured week in risk order and 40% to care, every dollar named in a public ledger. Contact: ${contact}. Please share — the right home may simply not have seen ${name} yet.
 
 ${name} — ${speciesMs} ${ageMs}, sudah menunggu ${f.days} hari untuk sebuah rumah.
 ${desc || "Lembut dan sedia untuk rumah sendiri."}
-${doneCare.length ? "Penjagaan dibuat: " + doneCare.map(c=>careMs[c]).join(", ") + ". " : ""}${feeMs}Model risiko penantian kami memberi ${name} skor ${s.risk}/100 untuk penantian melebihi 100 hari, jadi iklan ini berada dalam kumpulan Long-Stay Lifeline: sumbangan kecil mengisi minggu istimewa $25 dahulu, dan setiap dolar dinamakan dalam lejar terbuka. Sila kongsi — rumah yang sesuai mungkin belum nampak ${name} lagi.`;
+${doneCare.length ? "Penjagaan dibuat: " + doneCare.map(c=>careMs[c]).join(", ") + ". " : ""}${feeMs}Model risiko penantian kami memberi ${name} skor ${s.risk}/100 untuk penantian melebihi 100 hari, jadi iklan ini berada dalam kumpulan Long-Stay Lifeline: sumbangan dibahagi 60% ke minggu istimewa US$25 ikut risiko dan 40% ke penjagaan, setiap dolar dinamakan dalam lejar terbuka. Hubungi: ${contact}.`;
 }
 $("#copy-listing").addEventListener("click", async () => {
   try{ await navigator.clipboard.writeText($("#listing-copy").value);
@@ -1799,10 +1944,54 @@ function renderJoin(){
 }
 $("#pet-form").addEventListener("input", () => { saveDraft(); });
 $("#pet-form").addEventListener("input", renderScore);
+function validateForm(){
+  const errs = [];
+  const check = (id, ok, msg) => { const el=$(id);
+    el.setAttribute("aria-invalid", ok ? "false" : "true");
+    if(!ok) errs.push({id, msg}); };
+  const num = id => { const v=$(id).value.trim(); return v==="" ? NaN : Number(v); };
+  check("#f-name", $("#f-name").value.trim().length>0, t("err_name"));
+  check("#f-age", Number.isFinite(num("#f-age")) && num("#f-age")>=0 && num("#f-age")<=300, t("err_age"));
+  check("#f-days", Number.isFinite(num("#f-days")) && num("#f-days")>=0 && num("#f-days")<=2000, t("err_days"));
+  check("#f-fee", Number.isFinite(num("#f-fee")) && num("#f-fee")>=0 && num("#f-fee")<=3000, t("err_fee"));
+  check("#f-qty", Number.isInteger(num("#f-qty")) && num("#f-qty")>=1 && num("#f-qty")<=20, t("err_qty"));
+  check("#f-photos", Number.isInteger(num("#f-photos")) && num("#f-photos")>=0 && num("#f-photos")<=30, t("err_photos"));
+  check("#f-videos", Number.isInteger(num("#f-videos")) && num("#f-videos")>=0 && num("#f-videos")<=8, t("err_videos"));
+  check("#f-desc", $("#f-desc").value.trim().length>=20, t("err_desc"));
+  const breed = $("#f-breed").value.trim(), type = +$("#f-species").value;
+  if(breed && !MODEL.labels.breeds.some(b=>b[1]===type && b[2].toLowerCase()===breed.toLowerCase()))
+    errs.push({id:"#f-breed", msg:t("warn_breed")});
+  return errs;
+}
+let uploadedPhoto = null;
+$("#f-photo-file").addEventListener("change", e => {
+  const files = [...(e.target.files || [])].filter(f=>f.type.startsWith("image/"));
+  if(!files.length){ uploadedPhoto = null; $("#photo-preview").hidden = true; return; }
+  $("#f-photos").value = Math.min(30, files.length);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 800/Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    uploadedPhoto = c.toDataURL("image/jpeg", 0.82);
+    $("#photo-preview-img").src = uploadedPhoto;
+    $("#photo-preview").hidden = false;
+    URL.revokeObjectURL(img.src);
+    saveDraft(); renderScore(); updatePhotoNote();
+  };
+  img.src = URL.createObjectURL(files[0]);
+});
 $("#pet-form").addEventListener("submit", e => {
   e.preventDefault();
   const {f, s} = renderScore();
-  if(!f.name){ $("#form-err").textContent = t("err_name"); $("#f-name").focus(); return; }
+  const errs = validateForm();
+  if(errs.length){
+    $("#form-err").innerHTML = "<b>" + t("err_head") + "</b><ul>" +
+      errs.map(x=>"<li>"+esc(x.msg)+"</li>").join("") + "</ul>";
+    $(errs[0].id).focus(); return;
+  }
+  $("#form-err").innerHTML = "";
   const descKey = f.m.Description.trim().toLowerCase();
   const dupKey = f.name.toLowerCase() + "|" + descKey;
   const dup = descKey && state.pets.some(p => p.name.toLowerCase()===f.name.toLowerCase() &&
@@ -1822,7 +2011,7 @@ $("#pet-form").addEventListener("submit", e => {
     color:colorName, days:f.days, risk:s.risk, proba:s.proba, waitDays:s.waitDays,
     goal:s.goal, raised:0, featured:0, traits:[$("#pc-face").checked?1:0,$("#pc-single").checked?1:0,$("#pc-sharp").checked?1:0,$("#pc-eye").checked?1:0], m:f.m,
     story: f.m.Description.trim() || "New to the pool. A fuller description would help adopters picture this pet at home.",
-    photo: null };
+    photo: null, photoUpload: uploadedPhoto, contact: ($("#f-contact").value||"").trim().slice(0,60) };
   state.pets.push(pet); save(); renderAll();
   const rank = [...state.pets].sort(byRisk).findIndex(p=>p.id===pet.id) + 1;
   const preview = allocate(10, state.pets);
@@ -1861,7 +2050,7 @@ initFormOptions();
 
 /* ---------- reset ---------- */
 $("#export-btn").addEventListener("click", () => {
-  const rows = [["pet","species","days_waiting","risk_0_100","featured_usd","goal_usd","raised_usd","status"]];
+  const rows = [["pet","species","days_waiting","risk_0_100","featured_usd","care_goal_usd","care_raised_usd","status"]];
   const pets = [...state.pets].sort(byRisk);
   const queue = pets.filter(p=>p.featured<FEATURED);
   const statusEn = {featured:"Featured this week", next:"Next dollar goes here", waiting:"In queue"};
@@ -1881,9 +2070,10 @@ $("#export-btn").addEventListener("click", () => {
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 });
 $("#reset-btn").addEventListener("click", () => {
+  if(!window.confirm(t("reset_confirm"))) return;
   state = { pets: structuredClone(SEED), donations: [] }; applyModel(state.pets);
   giftTimes = []; lastResult = null; lastJoin = null; lastReceipt = "";
-  chosen = 5; freq = "once"; $("#custom-amt").value = "";
+  chosen = 5; freq = "once"; $("#custom-amt").value = ""; uploadedPhoto = null; $("#photo-preview").hidden = true;
   document.querySelectorAll("[data-freq]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.freq==="once" ? "true":"false"));
   $("#pet-form").reset();
   $("#f-species").dispatchEvent(new Event("change"));
