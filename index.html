@@ -31,7 +31,7 @@
   h1{font-size:clamp(34px,4.6vw,50px);line-height:1.12;margin:0 0 18px}
   h1 em{font-style:italic}
   .lede{font-size:17.5px;color:#38362f;margin:0 0 28px;max-width:32em}
-  .hero-stats{display:flex;gap:36px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+  .hero-stats{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
   .hero-stats div b{font-family:Georgia,serif;font-size:24px;font-weight:500;display:block}
   .hero-stats div span{font-size:13px;color:var(--ink2)}
   figure.hero-photo{margin:0}
@@ -173,12 +173,61 @@
     .totals,.ev-grid{grid-template-columns:1fr}
   }
 
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 16px;z-index:99}
+  .skip-link:focus{left:8px;top:8px}
+  .lang-toggle{display:flex;border:1px solid var(--line2)}
+  .lang-toggle button{border:0;background:none;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink2);min-height:36px}
+  .lang-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .freq{display:flex;border:1px solid var(--ink2);width:fit-content;margin:0 0 14px}
+  .freq button{border:0;background:none;padding:11px 20px;font-weight:600;color:var(--ink);min-height:44px}
+  .freq button+button{border-left:1px solid var(--line)}
+  .freq button[aria-pressed="true"]{background:var(--green);color:#fff}
+  .freq-note{font-size:14px;color:#38362f;background:var(--wash);padding:11px 14px;margin:0 0 14px}
+  .share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .share-btn{background:none;border:1px solid var(--ink);color:var(--ink);padding:10px 16px;font-weight:600;min-height:44px}
+  .pet .share-btn{margin-top:4px;align-self:flex-start;padding:8px 14px;min-height:40px;font-size:14px}
+  .receipt-meta{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+  .checklist{list-style:none;margin:10px 0;padding:0;font-size:14.5px}
+  .checklist li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+  .checklist .mark{font-weight:700;color:var(--green);flex:none;min-width:1.2em}
+  .checklist li:first-child .mark{min-width:2.8em}
+  .checklist li.todo .mark{color:var(--accent)}
+  .listing-copy{width:100%;border:1px solid var(--line2);background:#fff;padding:12px;font-size:14px;line-height:1.55;font-family:inherit;color:var(--ink);border-radius:0}
+  .mobile-bar{display:none}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  @media (max-width:900px){
+    .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--paper);
+      border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:14px;align-items:center}
+    .mobile-bar .mb-text{font-size:13.5px;line-height:1.35;flex:1;min-width:0}
+    .mobile-bar button{background:var(--accent);color:#fff;border:0;padding:13px 20px;font-weight:700;min-height:48px;flex:none}
+    body{padding-bottom:76px}
+    .tour{bottom:86px}
+    nav.tabs button{min-height:44px;padding:8px 2px}
+    .lang-toggle{order:4;margin-left:auto}
+  }
+  @media (max-width:640px){
+    .table-scroll{overflow-x:visible}
+    table{min-width:0}
+    thead{display:none}
+    tbody tr{display:block;border-top:2px solid var(--ink);padding:12px 0}
+    tbody td{display:flex;justify-content:flex-end;align-items:center;gap:4px;border:0;padding:5px 0;text-align:right}
+    tbody td::before{margin-right:auto;text-align:left}
+    tbody td::before{content:attr(data-label);text-align:left;font-size:12px;text-transform:uppercase;
+      letter-spacing:.06em;color:var(--ink2);font-weight:600;padding-top:3px}
+    tbody td:first-child{display:block;text-align:left}
+    tbody td:first-child::before{content:none}
+    .mini-meter{margin-left:12px;flex:none}
+    .amounts{width:100%}.amounts button{flex:1}
+    .freq{width:100%}.freq button{flex:1}
+    .totals,.ev-grid{grid-template-columns:1fr 1fr;gap:20px}
+  }
   .photo-rank{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
   .photo-rank b{color:var(--ink)}
   .checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
 <div class="demo-strip">Prototype · <b>Synthetic demo data, real trained model</b> — every pet here is invented, every payment is a sandbox. No real money moves.</div>
 
@@ -186,23 +235,26 @@
   <div class="wrap bar">
     <a class="brand" href="#" data-nav="give" aria-label="Long-Stay Lifeline home"><b>Long-Stay Lifeline</b><span class="brand-sub">Fund the wait, not just the cute</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-nav="give" aria-selected="true">Give</button>
-      <button role="tab" data-nav="shelter" aria-selected="false">Shelter</button>
-      <button role="tab" data-nav="ledger" aria-selected="false">Ledger</button>
+      <button role="tab" id="tab-give" aria-controls="view-give" data-nav="give" aria-selected="true" data-i18n="nav_give">Give</button>
+      <button role="tab" id="tab-shelter" aria-controls="view-shelter" data-nav="shelter" aria-selected="false" data-i18n="nav_shelter">Shelter</button>
+      <button role="tab" id="tab-ledger" aria-controls="view-ledger" data-nav="ledger" aria-selected="false" data-i18n="nav_ledger">Ledger</button>
     </nav>
-    <a class="judge-link" href="?judge=1">Judge tour →</a>
+    <a class="judge-link" href="?judge=1" data-i18n="judge">Judge tour →</a>
+    <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+      <button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-ms" aria-pressed="false">BM</button>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
 
   <!-- ================= GIVE ================= -->
-  <section id="view-give" aria-label="Give">
+  <section id="view-give" role="tabpanel" aria-labelledby="tab-give" aria-label="Give">
     <div class="hero">
       <div>
-        <p class="eyebrow">For the pets everyone scrolls past</p>
-        <h1>Cute pets get funded.<br><em>Long-stay pets get overlooked.</em></h1>
-        <p class="lede">We predict who will wait the longest, then split every donation where it shortens the wait most — filling each highest-risk pet's <b>$25 featured spot</b> first, so a small gift can finish a job instead of being spread too thin to matter.</p>
+        <p class="eyebrow" data-i18n="eyebrow">For the pets everyone scrolls past</p>
+        <h1 data-i18n-html="h1">Cute pets get funded.<br><em>Long-stay pets get overlooked.</em></h1>
+        <p class="lede" data-i18n-html="lede">We predict who will wait the longest, then split every donation where it shortens the wait most — filling each highest-risk pet's <b>$25 featured spot</b> first, so a small gift can finish a job instead of being spread too thin to matter.</p>
         <div class="hero-stats" id="hero-stats"></div>
       </div>
       <figure class="hero-photo">
@@ -216,19 +268,23 @@
 <div class="step"><span class="n">2</span><b>Fill the featured spot first</b><span>$25 buys a week of featured placement. Top up the highest-risk pet, then the next — never sprinkle.</span></div>
 <div class="step"><span class="n">3</span><b>Show the receipt</b><span>Exactly who got what, and why, in the public ledger.</span></div></div>
 <div class="section-head">
-      <h2>This week's longest waits</h2>
+      <h2 data-i18n="longest">This week's longest waits</h2>
       <p>The three highest-risk pets in a pool of <span id="pool-count">24</span> synthetic demo pets.</p>
     </div>
     <div class="cards" id="top-cards"></div>
 
     <div class="donate" id="donate-box">
       <div>
-        <span class="sandbox-badge">Sandbox checkout</span>
-        <h2>Cover a week of waiting</h2>
+        <span class="sandbox-badge" data-i18n="sandbox">Sandbox checkout</span>
+        <h2 data-i18n="cover">Cover a week of waiting</h2>
         <p>Care costs about <b >$0.80 a day</b> per pet in this demo. Pick an amount and watch the allocator split it across the pool — highest risk first, featured spots filled before anything else.</p>
         <p style="margin:0">No card, no charge, no real pet. This is the exact flow a live version would run, with the payment step simulated.</p>
       </div>
       <div>
+        <div class="freq" role="group" aria-label="Giving frequency">
+          <button type="button" data-freq="once" aria-pressed="true" data-i18n="once">Give once</button>
+          <button type="button" data-freq="monthly" aria-pressed="false" data-i18n="monthly">Monthly</button>
+        </div>
         <div class="amounts" role="group" aria-label="Donation amount">
           <button type="button" data-amt="3" aria-pressed="false">$3<small>~4 days of care</small></button>
           <button type="button" data-amt="5" aria-pressed="true">$5<small>~6 days of care</small></button>
@@ -238,7 +294,9 @@
           <label for="custom-amt">Or your own amount ($)</label>
           <input id="custom-amt" type="number" min="1" max="500" step="1" inputmode="decimal" placeholder="e.g. 25">
         </div>
+        <p class="freq-note" id="freq-note" aria-live="polite"></p>
         <button class="give-btn" id="give-btn" type="button">Donate $5 (sandbox)</button>
+        <p class="fine" id="fee-note"></p>
         <p class="err" id="give-err" role="alert"></p>
         <p class="fine">Demo guardrails: $1–$500 per gift. In production, funds would go directly to the rescuer's account with zero platform cut; payment processing (assumed 2.9% + $0.30) would be shown on the receipt.</p>
       </div>
@@ -248,9 +306,9 @@
   </section>
 
   <!-- ================= SHELTER ================= -->
-  <section id="view-shelter" aria-label="Shelter" hidden>
+  <section id="view-shelter" role="tabpanel" aria-labelledby="tab-shelter" aria-label="Shelter" hidden>
     <div class="section-head">
-      <h2>Add a pet, see its wait</h2>
+      <h2 data-i18n="shelter_h">Add a pet, see its wait</h2>
       <p>For rescuers: describe the pet, get an instant waiting-risk score and a suggested goal — then it joins the pool and the next donation re-ranks around it.</p>
     </div>
     <div class="shelter-grid">
@@ -308,7 +366,7 @@
 
       <div class="panel" aria-live="polite">
         <h2>Waiting-risk score<span class="demo-label">Trained model, in your browser</span></h2>
-        <p class="sub">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7585, QWK 0.386, calibration ECE 0.008, grouped validation), running locally — no server sees this pet. Below: what moves the score, from the model itself.</p>
+        <p class="sub">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386, calibration ECE 0.008, grouped validation), running locally — no server sees this pet. Below: what moves the score, from the model itself.</p>
         <div class="score-big">
           <svg class="score-ring" viewBox="0 0 104 104" role="img" aria-label="Risk score ring">
             <circle cx="52" cy="52" r="44" fill="none" stroke="#ddd8cd" stroke-width="11"/>
@@ -323,15 +381,25 @@
         <div class="assumption" style="margin-top:14px">
           <b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (ECE 0.008 after a Platt layer, nested grouped validation; the raw blend was 0.020). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.
         </div>
+        <div class="panel" style="margin-top:22px">
+          <h2 style="font-size:21px" data-i18n="listing_h">Ready-to-post listing</h2>
+          <p class="sub" data-i18n="listing_sub">A completeness check and copy you can paste anywhere — English and Bahasa Melayu. Generated from the form, no AI text service, nothing uploaded.</p>
+          <ul class="checklist" id="checklist"></ul>
+          <label for="listing-copy" style="font-size:12.5px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em">Listing copy (EN + BM)</label>
+          <textarea class="listing-copy" id="listing-copy" rows="9" readonly></textarea>
+          <div class="share-row"><button class="share-btn" type="button" id="copy-listing">Copy listing</button>
+          <span id="copy-status" role="status" style="font-size:14px;color:var(--green)"></span></div>
+          <p class="fine" id="draft-note">Draft auto-saves in this browser as you type.</p>
+        </div>
         <div id="join-result"></div>
       </div>
     </div>
   </section>
 
   <!-- ================= LEDGER ================= -->
-  <section id="view-ledger" aria-label="Ledger" hidden>
+  <section id="view-ledger" role="tabpanel" aria-labelledby="tab-ledger" aria-label="Ledger" hidden>
     <div class="section-head">
-      <h2>The open ledger</h2>
+      <h2 data-i18n="ledger_h">The open ledger</h2>
       <p>Every pet, every dollar, every reason. Sorted by waiting risk — the order the allocator pays in.</p>
     </div>
     <div class="totals" id="totals"></div>
@@ -344,11 +412,13 @@
       </table>
     </div>
     <div class="ledger-actions">
+      <button class="ghost" id="export-btn" type="button">Export ledger (CSV)</button>
       <button class="ghost" id="reset-btn" type="button">Reset demo</button>
       <span style="color:var(--ink2);font-size:14px">Your sandbox donations and added pets are saved in this browser (localStorage) and survive a refresh. Reset restores the original 24 synthetic pets.</span>
     </div>
     <div class="panel history" id="history-panel">
       <h2 style="font-size:21px">Sandbox donation history</h2>
+      <p id="pledge-summary" style="color:var(--ink2);font-size:14.5px;margin:6px 0 0"></p>
       <ul id="history-list" style="margin:8px 0 0;padding-left:20px"></ul>
     </div>
   </section>
@@ -358,11 +428,13 @@
 <h2>The evidence, with its limits</h2>
 <p class="sub">Built for the PetFinder AI Fur Good hackathon. Numbers below are from our grouped validation on the competition starter data — the notebook reproduces every one. The score on this page is the trained model itself, exported to compact trees plus a text model and verified against the Python original (max probability difference under 0.000001 on 200 held rows).</p>
 <div class="ev-grid">
-<div class="ev"><b>0.7585 AUC</b><span>Long-stay (&gt;100 days) prediction, GroupKFold by rescuer — no rescuer leaks between folds. QWK 0.386, Brier 0.166, calibration ECE 0.008 (Platt layer, nested validation).</span></div>
+<div class="ev"><b>0.7586 AUC</b><span>Long-stay (&gt;100 days) prediction, GroupKFold by rescuer — no rescuer leaks between folds. QWK 0.386, Brier 0.166, calibration ECE 0.008 (Platt layer, nested validation). Cluster bootstrap by rescuer: AUC 95% CI 0.744–0.772.</span></div>
 <div class="ev"><b>394 KB</b><span>Browser model size (gzip, trees + text model + encodings + labels). Inference runs on your device: no server, no API bill, first load under 5 MB.</span></div>
-<div class="ev"><b>352 vs 135</b><span>Waiting days saved per $300 <i>if</i> a featured week cuts waiting 30% (unvalidated). Sensitivity: at 0% effect threshold allocation trails even split by only ~1 day; break-even is ~0.15% in the favourable world and 2.8–3.4% in adversarial worlds. Biggest risk is price mismatch — the $25 slot price must be fixed and published.</span></div>
+<div class="ev"><b>352 vs 135</b><span>Waiting days saved per $300 <i>if</i> a featured week cuts waiting 30% (unvalidated). Sensitivity: at 0% effect threshold allocation trails even split by only ~1 day; break-even is ~0.15% in the favourable world and 2.8–3.4% in adversarial worlds. Biggest risk is price mismatch — the $25 slot price must be fixed and published. Featuring only the riskiest 10% captures 23.5% of long-stay pets (65.8% precision, 2.35× random); decision-curve net benefit beats feature-all/none at every threshold 0.10–0.60.</span></div>
 <div class="ev"><b>$0.00–0.21</b><span>Running cost per 1,000 active users (static hosting only). Payment processing assumed 2.9% + $0.30, shown on receipts.</span></div>
 </div>
+<p class="ev-note"><b>Money scenarios:</b> if care costs $2/day (assumption, not a measured price) and a featured week lifts adoption hazard 1.5× (unvalidated), $300 buys ≈157 saved waiting days (≈$313 of care) in the favourable simulation, ≈118 days adversarially; at $0.50/day it does not pay back. Pooling gifts before payout cuts assumed gateway fees from 8.9% on a $5 gift to 3.0% per $300.</p>
+<p class="ev-note"><b>Stress test:</b> solo rescuers with one listing are under-predicted by ~11 points (43.7% actual long-stay vs 32.8% predicted) while large rescuers are over-predicted — production needs segment recalibration and a solo-rescuer boost, not just a good global score.</p>
 <p class="ev-note"><b>Photo honesty:</b> photo <i>count</i> is the strong signal (62.5% long-stay with none, 18.5% with six or more); composition traits move things little. So we ship no cuteness score — each listing gets a relative photo rank within this pool plus concrete fixes (face visible, one animal, sharp, eye-level).</p>
 <p class="ev-note"><b>Fairness rule:</b> the risk score only ever <i>adds</i> support — featured placement and funding priority. It never hides a pet or ranks it down for adopters. Calibration ECE 0.008 (raw blend 0.020, repaired by a Platt layer); photo-less listings (62.5% long-stay, still under-predicted ~6 points) get a +5 allocation boost and a photo prompt; black coats showed no penalty in this data and none is claimed. <b>Anti-abuse:</b> per-gift limits, rate limiting and a review queue for anomalous gifts (try donating rapidly — the demo guardrail triggers). Demo pets are synthetic; payments are sandbox.</p>
 </section>
@@ -376,11 +448,16 @@
   </div>
 </footer>
 
+<div class="mobile-bar" id="mobile-bar">
+  <div class="mb-text" id="mb-text"></div>
+  <button type="button" id="mb-give">Give $5</button>
+</div>
+<p id="share-status" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>
 <div class="tour" id="tour" hidden role="dialog" aria-label="Judge tour">
   <div class="step-k" id="tour-k">Judge tour · step 1 of 3</div>
   <p id="tour-text"></p>
   <div class="row">
-    <div class="dots"><i id="dot-0"></i><i id="dot-1"></i><i id="dot-2"></i></div>
+    <div class="dots" aria-hidden="true"><i id="dot-0"></i><i id="dot-1"></i><i id="dot-2"></i><i id="dot-3"></i></div>
     <button class="skip" id="tour-skip" type="button">Skip tour</button>
     <button class="go" id="tour-go" type="button">Donate $5 (sandbox)</button>
   </div>
@@ -786,15 +863,19 @@ function renderCards(){
         <div class="meta">${p.species} · ${p.age<1?Math.round(p.age*12)+" months":p.age+" yrs"} · ${p.sex} · ${p.size} · ${esc(p.color)} · #${i+1} in the funding queue</div>
         <p class="story">${esc(p.story)}</p>
         <div class="risk-row"><span>Waiting-risk score (model)</span><b>${p.risk} / 100</b></div>${(p.m&&p.m.PhotoAmt===0)?'<div class="feat-note"><b>No photos yet:</b> +5 allocation priority from our fairness audit — and a clear photo is the cheapest fix.</div>':""}
-        <div class="meter" aria-hidden="true"><i style="width:${p.risk}%"></i></div>
+        <div class="meter" role="progressbar" aria-label="Waiting-risk score for ${esc(p.name)}" aria-valuenow="${p.risk}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.risk}%"></i></div>
         <div class="risk-row"><span>Featured spot</span><b>${money(p.featured)} of $25</b></div>
-        <div class="meter sage" aria-hidden="true"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div>
+        <div class="meter sage" role="progressbar" aria-label="Featured spot funding for ${esc(p.name)}" aria-valuenow="${Math.round(p.featured/FEATURED*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div>
         <div class="photo-rank">Photo rank in this pool: <b>#${photoRank(p,state.pets).rank} of ${state.pets.length}</b> (relative only — count matters, composition little)${photoAdvice(p).length?` · Fix: ${photoAdvice(p).join("; ")}.`:" · Nothing to fix."}</div>
         <div class="feat-note">${p.featured>=FEATURED
           ? `<b>Featured this week.</b> The next dollar goes to the pet behind ${esc(p.name)}.`
           : `<b>${money(FEATURED-p.featured)} away</b> from a featured week — the next donations fill ${esc(p.name)} first.`}</div>
+        <button class="share-btn" type="button" onclick="sharePet('${p.id}')">${t("share_pet",{name:esc(p.name)})}</button>
       </div>
     </article>`).join("");
+  const top = top3[0];
+  if(top) $("#mb-text").textContent = top.featured >= FEATURED
+    ? t("mb_done",{name:top.name}) : t("mb",{name:top.name, away:money(FEATURED-top.featured)});
 }
 function statusOf(p, queue){
   if(p.featured >= FEATURED) return ["featured","Featured this week"];
@@ -816,14 +897,19 @@ function renderLedger(){
     const [cls,label] = statusOf(p, queue);
     return `<tr>
       <td><span class="pname">${esc(p.name)}</span><div class="pmeta">${p.species} · ${p.age<1?Math.round(p.age*12)+" mo":p.age+" yrs"} · ${p.size} · ${esc(p.color)}</div></td>
-      <td>${p.days} days</td>
-      <td><b>${p.risk}</b>/100${(p.m&&p.m.PhotoAmt===0)?'<div class="pmeta">no-photo +5 priority</div>':""}</td>
-      <td>${money(p.featured)} / $25<div class="mini-meter"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div></td>
-      <td>${money(p.goal)}</td><td>${money(p.raised)}</td>
-      <td><span class="status ${cls}">${label}</span></td></tr>`;
+      <td data-label="Waiting">${p.days} days</td>
+      <td data-label="Risk"><b>${p.risk}</b>/100${(p.m&&p.m.PhotoAmt===0)?'<div class="pmeta">no-photo +5 priority</div>':""}</td>
+      <td data-label="Featured ($25)">${money(p.featured)} / $25<div class="mini-meter"><i style="width:${Math.min(100,p.featured/FEATURED*100)}%"></i></div></td>
+      <td data-label="Goal">${money(p.goal)}</td><td data-label="Raised">${money(p.raised)}</td>
+      <td data-label="Status"><span class="status ${cls}">${label}</span></td></tr>`;
   }).join("");
+  const pledges = state.donations.filter(d=>d.freq==="monthly");
+  const pledgeMo = pledges.reduce((sum,d)=>sum+d.amt,0);
+  $("#pledge-summary").textContent = pledges.length
+    ? `Monthly pledges (sandbox): ${money(pledgeMo)}/month from ${pledges.length} pledge${pledges.length===1?"":"s"} = ${money(pledgeMo*12)}/year of predictable featured spots.`
+    : "No monthly pledges yet — monthly gifts are what let rescuers plan featured weeks ahead.";
   $("#history-list").innerHTML = state.donations.length
-    ? [...state.donations].reverse().map(d=>`<li><b>${money(d.amt)}</b> sandbox gift → ${d.lines.map(l=>`${esc(l.name)} ${money(l.amt)}`).join(", ")} <span>(${esc(d.when)})</span></li>`).join("")
+    ? [...state.donations].reverse().map(d=>`<li><b>${money(d.amt)}${d.freq==="monthly"?"/month":""}</b> sandbox gift${d.receipt?` · ${esc(d.receipt)}`:""} → ${d.lines.map(l=>`${esc(l.name)} ${money(l.amt)}`).join(", ")} <span>(${esc(d.when)})</span></li>`).join("")
     : `<li>No sandbox donations yet — make one on the Give tab and it will appear here, split and explained.</li>`;
 }
 function renderAll(){ renderHero(); renderCards(); renderLedger(); }
@@ -832,20 +918,122 @@ function renderAll(){ renderHero(); renderCards(); renderLedger(); }
 function show(view){
   for(const v of ["give","shelter","ledger"]){
     $("#view-"+v).hidden = v !== view;
-    document.querySelector(`nav.tabs [data-nav="${v}"]`).setAttribute("aria-selected", v===view ? "true":"false");
+    const tab = document.querySelector(`nav.tabs [data-nav="${v}"]`);
+    tab.setAttribute("aria-selected", v===view ? "true":"false");
+    tab.tabIndex = v===view ? 0 : -1;
   }
+  $("#mobile-bar").style.display = view==="give" ? "" : "none";
   window.scrollTo({top:0, behavior:"smooth"});
 }
+document.querySelector("nav.tabs").addEventListener("keydown", e => {
+  if(e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const tabs = [...document.querySelectorAll("nav.tabs [data-nav]")];
+  const i = tabs.indexOf(document.activeElement); if(i < 0) return;
+  const next = tabs[(i + (e.key==="ArrowRight" ? 1 : tabs.length-1)) % tabs.length];
+  show(next.dataset.nav); next.focus();
+});
+$("#mb-give").addEventListener("click", () =>
+  $("#donate-box").scrollIntoView({behavior:"smooth", block:"start"}));
 document.querySelectorAll("[data-nav]").forEach(el =>
   el.addEventListener("click", e => { e.preventDefault(); show(el.dataset.nav); }));
 
-/* ---------- give flow ---------- */
-let chosen = 5;
-function syncGiveBtn(){
-  const custom = parseFloat($("#custom-amt").value);
-  const amt = !isNaN(custom) && custom > 0 ? custom : chosen;
-  $("#give-btn").textContent = `Donate ${money(amt)} (sandbox)`;
+
+/* ---------- language (EN / Bahasa Melayu, core donor journey) ----------
+   Static strings via data-i18n; dynamic donor strings via t(). Evidence and
+   model terminology stay in English in both modes (notebook language). */
+const I18N = {
+  en:{skip:"Skip to content",judge:"Judge tour →",nav_give:"Give",nav_shelter:"Shelter",nav_ledger:"Ledger",
+    eyebrow:"For the pets everyone scrolls past",
+    h1:"Cute pets get funded.<br><em>Long-stay pets get overlooked.</em>",
+    lede:"We predict who will wait the longest, then split every donation where it shortens the wait most — filling each highest-risk pet's <b>$25 featured spot</b> first, so a small gift can finish a job instead of being spread too thin to matter.",
+    longest:"This week's longest waits",cover:"Cover a week of waiting",sandbox:"Sandbox checkout",
+    shelter_h:"Add a pet, see its wait",ledger_h:"The open ledger",once:"Give once",monthly:"Monthly",
+    listing_h:"Ready-to-post listing",
+    listing_sub:"A completeness check and copy you can paste anywhere — English and Bahasa Melayu. Generated from the form, no AI text service, nothing uploaded.",
+    donate:"Donate {amt} (sandbox)",donate_mo:"Give {amt} / month (sandbox)",
+    freq_once:"One gift of {amt} covers about {days} days of care and goes to the highest-risk pet first.",
+    freq_mo:"{amt}/month = {yr}/year — about {days} days of care a year, or {spots} featured weeks. Predictable monthly gifts let rescuers plan instead of hoping. Cancel anytime; each month you get a report naming the featured spot you filled (sandbox: no payment, no email collected).",
+    fee:"If this were live: processing ≈ {fee} (2.9% + $0.30), {net} reaches rescuers, platform cut $0. Sandbox allocates the full {amt} so you can audit the split.",
+    share_pet:"Share {name}",share_result:"Share this split",copy_receipt:"Copy receipt",
+    copied:"Copied — paste it anywhere.",shared:"Thanks for sharing.",
+    result_once:"Your {amt} covers about {days} days of care — split like this:",
+    result_mo:"Your {amt}/month starts like this — and repeats where the wait is longest:",
+    mb:"{name} is {away} from a featured week",mb_done:"{name} is featured — next dollar goes to the queue",mb_btn:"Give {amt}"},
+  ms:{skip:"Langkau ke kandungan",judge:"Lawatan juri →",nav_give:"Beri",nav_shelter:"Penyelamat",nav_ledger:"Lejar",
+    eyebrow:"Untuk haiwan yang sering terlepas pandang",
+    h1:"Haiwan comel mudah dapat dana.<br><em>Haiwan yang lama menunggu sering terabai.</em>",
+    lede:"Kami ramal siapa akan menunggu paling lama, kemudian bahagikan setiap sumbangan ke tempat yang paling memendekkan penantian — mengisi <b>tempat istimewa $25</b> haiwan berisiko tertinggi dahulu, supaya sumbangan kecil dapat menyiapkan satu tugas dan tidak tersebar terlalu nipis.",
+    longest:"Penantian paling lama minggu ini",cover:"Biayai seminggu penantian",sandbox:"Pembayaran sandbox",
+    shelter_h:"Tambah haiwan, lihat penantiannya",ledger_h:"Lejar terbuka",once:"Sekali sahaja",monthly:"Setiap bulan",
+    listing_h:"Iklan sedia untuk disiarkan",
+    listing_sub:"Semakan kelengkapan dan teks yang boleh ditampal di mana-mana — Bahasa Inggeris dan Bahasa Melayu. Dijana daripada borang, tanpa perkhidmatan teks AI, tiada apa dimuat naik.",
+    donate:"Sumbang {amt} (sandbox)",donate_mo:"Sumbang {amt} / bulan (sandbox)",
+    freq_once:"Sumbangan {amt} membiayai kira-kira {days} hari penjagaan dan pergi kepada haiwan berisiko tertinggi dahulu.",
+    freq_mo:"{amt}/bulan = {yr}/tahun — kira-kira {days} hari penjagaan setahun, atau {spots} minggu istimewa. Sumbangan bulanan yang tetap membolehkan penyelamat merancang. Boleh batal bila-bila masa; setiap bulan anda terima laporan yang menamakan tempat istimewa yang anda isi (sandbox: tiada bayaran, tiada e-mel dikumpul).",
+    fee:"Jika ini sebenar: kos pemprosesan ≈ {fee} (2.9% + $0.30), {net} sampai kepada penyelamat, potongan platform $0. Sandbox membahagikan penuh {amt} supaya anda boleh menyemak bahagiannya.",
+    share_pet:"Kongsi {name}",share_result:"Kongsi pembahagian ini",copy_receipt:"Salin resit",
+    copied:"Disalin — tampal di mana-mana.",shared:"Terima kasih kerana berkongsi.",
+    result_once:"{amt} anda membiayai kira-kira {days} hari penjagaan — dibahagikan begini:",
+    result_mo:"{amt}/bulan anda bermula begini — dan berulang di tempat penantian paling lama:",
+    mb:"{name} hanya {away} lagi untuk minggu istimewa",mb_done:"{name} sudah istimewa — dolar seterusnya ke barisan",mb_btn:"Beri {amt}"}
+};
+let lang = "en";
+try{ lang = localStorage.getItem("lsl-lang") === "ms" ? "ms" : "en"; }catch(e){}
+const t = (k, vars={}) => (I18N[lang][k] || I18N.en[k] || k).replace(/\{(\w+)\}/g, (_,v)=>vars[v] ?? "");
+function applyLang(l){
+  lang = l; document.documentElement.lang = l === "ms" ? "ms" : "en";
+  try{ localStorage.setItem("lsl-lang", l); }catch(e){}
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  $("#lang-en").setAttribute("aria-pressed", l==="en"); $("#lang-ms").setAttribute("aria-pressed", l==="ms");
+  renderAll(); syncGiveBtn();
 }
+$("#lang-en").addEventListener("click", ()=>applyLang("en"));
+$("#lang-ms").addEventListener("click", ()=>applyLang("ms"));
+
+/* ---------- sharing (Web Share, clipboard fallback; no trackers) ---------- */
+async function shareText(title, text){
+  const url = location.href.split("#")[0].split("?")[0];
+  try{
+    if(navigator.share){ await navigator.share({title, text, url}); $("#share-status").textContent = t("shared"); return; }
+    throw 0;
+  }catch(e){
+    try{ await navigator.clipboard.writeText(text + " " + url); $("#share-status").textContent = t("copied"); }
+    catch(_){ $("#share-status").textContent = text + " " + url; }
+  }
+}
+function sharePet(id){
+  const p = state.pets.find(x=>x.id===id); if(!p) return;
+  shareText("Long-Stay Lifeline",
+    `${p.name} has waited ${p.days} days (waiting-risk ${p.risk}/100, synthetic demo pet). Long-Stay Lifeline fills the highest-risk pets' $25 featured spots first — every dollar named in a public ledger.`);
+}
+let lastReceipt = "";
+function shareResult(){ if(lastReceipt) shareText("Long-Stay Lifeline receipt", lastReceipt); }
+async function copyReceipt(){
+  try{ await navigator.clipboard.writeText(lastReceipt); $("#share-status").textContent = t("copied"); }catch(e){}
+}
+
+/* ---------- give flow ---------- */
+let chosen = 5, freq = "once";
+function currentAmt(){
+  const custom = parseFloat($("#custom-amt").value);
+  return !isNaN(custom) && custom > 0 ? custom : chosen;
+}
+function syncGiveBtn(){
+  const amt = currentAmt();
+  $("#give-btn").textContent = t(freq==="monthly" ? "donate_mo" : "donate", {amt: money(amt)});
+  const fee = Math.round((amt*0.029 + 0.30)*100)/100;
+  $("#freq-note").textContent = freq==="monthly"
+    ? t("freq_mo", {amt:money(amt), yr:money(amt*12), days:Math.round(amt*12/CARE_PER_DAY), spots:Math.round(amt*12/FEATURED*10)/10})
+    : t("freq_once", {amt:money(amt), days:Math.round(amt/CARE_PER_DAY)});
+  $("#fee-note").textContent = t("fee", {fee:money(fee), net:money(Math.max(0,amt-fee)), amt:money(amt)});
+  $("#mb-give").textContent = t("mb_btn", {amt:money(amt)});
+}
+document.querySelectorAll("[data-freq]").forEach(b => b.addEventListener("click", () => {
+  freq = b.dataset.freq;
+  document.querySelectorAll("[data-freq]").forEach(x=>x.setAttribute("aria-pressed", x===b ? "true":"false"));
+  syncGiveBtn();
+}));
 document.querySelectorAll(".amounts button").forEach(b => b.addEventListener("click", () => {
   chosen = +b.dataset.amt; $("#custom-amt").value = "";
   document.querySelectorAll(".amounts button").forEach(x=>x.setAttribute("aria-pressed", x===b ? "true":"false"));
@@ -855,20 +1043,6 @@ $("#custom-amt").addEventListener("input", () => {
   document.querySelectorAll(".amounts button").forEach(x=>x.setAttribute("aria-pressed","false"));
   $("#give-err").textContent = ""; syncGiveBtn();
 });
-let giftTimes=[];
-function donate(amount){
-  const now=Date.now(); giftTimes=giftTimes.filter(t=>now-t<60000);
-  if(giftTimes.length>=5){ $("#give-err").textContent="Rate limit: too many gifts in a minute — flagged for review (anti-abuse demo). Wait a moment."; return; }
-  giftTimes.push(now);
-  const lines = allocate(amount, state.pets);
-  for(const l of lines){
-    l.pet.featured = Math.min(FEATURED, Math.round((l.pet.featured + l.amt)*100)/100);
-    l.pet.raised = Math.round((l.pet.raised + l.amt)*100)/100;
-  }
-  state.donations.push({ amt: amount, when: new Date().toLocaleString(),
-    lines: lines.map(l=>({name:l.pet.name, amt:l.amt})) });
-  save(); renderAll();
-
 function updatePhotoNote(){
   const n = Math.max(0, parseInt($("#f-photos").value)||0);
   const traits = [$("#pc-face").checked?1:0,$("#pc-single").checked?1:0,$("#pc-sharp").checked?1:0,$("#pc-eye").checked?1:0];
@@ -881,11 +1055,29 @@ function updatePhotoNote(){
   const el=$(sel); if(el) el.addEventListener("input", updatePhotoNote), el.addEventListener("change", updatePhotoNote);
 });
 updatePhotoNote();
+let giftTimes=[];
+function donate(amount){
+  const now=Date.now(); giftTimes=giftTimes.filter(t=>now-t<60000);
+  if(giftTimes.length>=5){ $("#give-err").textContent="Rate limit: too many gifts in a minute — flagged for review (anti-abuse demo). Wait a moment."; return; }
+  giftTimes.push(now);
+  const lines = allocate(amount, state.pets);
+  for(const l of lines){
+    l.pet.featured = Math.min(FEATURED, Math.round((l.pet.featured + l.amt)*100)/100);
+    l.pet.raised = Math.round((l.pet.raised + l.amt)*100)/100;
+  }
+  const receipt = "LSL-" + Date.now().toString(36).toUpperCase();
+  const fee = Math.round((amount*0.029 + 0.30)*100)/100;
+  state.donations.push({ amt: amount, freq, receipt, when: new Date().toLocaleString(),
+    lines: lines.map(l=>({name:l.pet.name, amt:l.amt})) });
+  lastReceipt = `Long-Stay Lifeline sandbox receipt ${receipt}: ${money(amount)}${freq==="monthly"?"/month":""} → ` +
+    lines.map(l=>`${l.pet.name} ${money(l.amt)}`).join(", ") +
+    `. Highest waiting-risk first, $25 featured spots filled before anything else. Synthetic demo pets, no real money moved.`;
+  save(); renderAll();
 
   const days = Math.round(amount / CARE_PER_DAY);
   const first = lines[0];
   $("#result").innerHTML = `
-    <h2>Your ${money(amount)} covers about ${days} day${days===1?"":"s"} of care — split like this:</h2>
+    <h2>${t(freq==="monthly" ? "result_mo" : "result_once", {amt:money(amount), days})}</h2>
     <p class="sub">Highest waiting-risk first, featured spots filled before anything else. ${first && first.kind.startsWith("completes")
       ? `<b>${esc(first.pet.name)} just earned a featured week.</b>` : "Every line below is in the public ledger."}</p>
     ${lines.map((l,i)=>`
@@ -896,7 +1088,12 @@ updatePhotoNote();
         <div class="amt">${money(l.amt)}</div>
       </div>`).join("")}
     <div class="assumption"><b>Honest assumption:</b> we <i>assume</i> a featured week lifts a pet's visibility enough to shorten its wait — that effect has not been causally measured yet, and this demo does not promise an adoption. The notebook backtests the allocation rule under a range of assumed effects and reports where it stops helping. Care cost (${money(CARE_PER_DAY)}/day) and the $25 featured price are demo parameters, shown so you can challenge them.</div>
-    <p style="margin:16px 0 0"><button class="ghost" type="button" onclick="show('ledger')">See it in the ledger →</button></p>`;
+    <div class="receipt-meta">Receipt <b>${receipt}</b> · ${freq==="monthly" ? "monthly pledge (sandbox — cancel anytime in a live version; monthly report would name the featured spot you filled)" : "one-time gift"} · if live, processing ≈ ${money(fee)}, ${money(Math.max(0,amount-fee))} to rescuers, platform cut $0. Sandbox allocated the full ${money(amount)}.</div>
+    <div class="share-row">
+      <button class="share-btn" type="button" onclick="shareResult()">${t("share_result")}</button>
+      <button class="share-btn" type="button" onclick="copyReceipt()">${t("copy_receipt")}</button>
+      <button class="ghost" type="button" onclick="show('ledger')">See it in the ledger →</button>
+    </div>`;
   $("#result").hidden = false;
   $("#result").scrollIntoView({behavior:"smooth", block:"center"});
   return lines;
@@ -975,13 +1172,79 @@ function renderScore(){
   $("#factor-list").innerHTML = s.notes.map(n=>`<li><span>${esc(n)}</span></li>`).join("");
   $("#goal-box").innerHTML = `Suggested care goal: <b>${money(s.goal)}</b><br>
     ${s.waitDays} expected days × ${money(CARE_PER_DAY)}/day, rounded. Plus a $25 featured spot the pool fills first if risk stays high.`;
+  renderListing(f, s);
   return {f, s};
 }
+/* ---------- shelter workflow: checklist, bilingual listing, draft ----------
+   Template copy (no LLM, no upload): what a rescuer can paste into any
+   listing or chat group today, in the two languages adopters here read. */
+function renderListing(f, s){
+  const desc = f.m.Description.trim();
+  const care = [["vaccinated",f.m.Vaccinated],["dewormed",f.m.Dewormed],["sterilized",f.m.Sterilized]];
+  const doneCare = care.filter(c=>c[1]===1).map(c=>c[0]);
+  const items = [
+    [f.name.length>0, "Name adopters can fall for"],
+    [f.m.PhotoAmt>=3, f.m.PhotoAmt===0 ? "Add a first photo — photo-less listings wait longest (62.5% over 100 days)" : `Photos: ${f.m.PhotoAmt} now, aim for 4–6`],
+    [desc.length>=60, desc.length>=60 ? "Description paints a picture" : "Description is very short — two sentences on temperament and the right home"],
+    [doneCare.length>=2, `Care done: ${doneCare.join(", ") || "none marked yet"}`],
+    [f.days>0, f.days>0 ? `Waiting ${f.days} days — say so honestly; long waits are the story` : "Add days already waiting if this is a re-listing"],
+  ];
+  const pct = Math.round(items.filter(i=>i[0]).length/items.length*100);
+  $("#checklist").innerHTML =
+    `<li><span class="mark">${pct}%</span><span><b>Listing completeness</b> — finish the open items before posting.</span></li>` +
+    items.map(([ok,label])=>`<li class="${ok?"":"todo"}"><span class="mark" aria-hidden="true">${ok?"✓":"○"}</span><span>${esc(label)}</span></li>`).join("");
+  const species = f.m.Type===2 ? "cat" : "dog", speciesMs = f.m.Type===2 ? "kucing" : "anjing";
+  const ageTxt = f.m.Age>=12 ? `${Math.round(f.m.Age/12*10)/10} years old` : `${f.m.Age} months old`;
+  const ageMs = f.m.Age>=12 ? `berumur ${Math.round(f.m.Age/12*10)/10} tahun` : `berumur ${f.m.Age} bulan`;
+  const name = f.name || "This pet";
+  $("#listing-copy").value =
+`${name} — ${ageTxt} ${species}, waiting ${f.days} days for a home.
+${desc || "Gentle and ready for a home of their own."}
+${doneCare.length ? "Care done: " + doneCare.join(", ") + ". " : ""}Adoption fee RM${f.m.Fee}. ` +
+`Our waiting-risk model scores ${name} ${s.risk}/100 for a 100+ day wait, so this listing is in the Long-Stay Lifeline pool: small donations fill a $25 featured week first, and every dollar is named in a public ledger. Please share — the right home may simply not have seen ${name} yet.
+
+${name} — ${speciesMs} ${ageMs}, sudah menunggu ${f.days} hari untuk sebuah rumah.
+${desc || "Lembut dan sedia untuk rumah sendiri."}
+Yuran adopsi RM${f.m.Fee}. Model risiko penantian kami memberi ${name} skor ${s.risk}/100 untuk penantian melebihi 100 hari, jadi iklan ini berada dalam kumpulan Long-Stay Lifeline: sumbangan kecil mengisi minggu istimewa $25 dahulu, dan setiap dolar dinamakan dalam lejar terbuka. Sila kongsi — rumah yang sesuai mungkin belum nampak ${name} lagi.`;
+}
+$("#copy-listing").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText($("#listing-copy").value);
+    $("#copy-status").textContent = t("copied"); }catch(e){ $("#listing-copy").select(); }
+});
+/* draft autosave: rescuers fill this on phones, often interrupted */
+const DRAFT_KEY = "lsl-shelter-draft";
+const DRAFT_FIELDS = ["f-name","f-species","f-breed","f-breed2","f-age","f-sex","f-size","f-fur",
+  "f-color","f-color2","f-health","f-state","f-days","f-fee","f-qty","f-photos","f-videos",
+  "f-vacc","f-deworm","f-steril","f-desc","pc-face","pc-single","pc-sharp","pc-eye"];
+function saveDraft(){
+  const d = {};
+  for(const id of DRAFT_FIELDS){ const el = document.getElementById(id);
+    if(el) d[id] = el.type==="checkbox" ? el.checked : el.value; }
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){}
+  $("#draft-note").textContent = "Draft saved in this browser just now — safe to leave and come back.";
+}
+function restoreDraft(){
+  try{
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); if(!d) return;
+    for(const id of DRAFT_FIELDS){ const el = document.getElementById(id);
+      if(el && id in d){ if(el.type==="checkbox") el.checked = !!d[id]; else el.value = d[id]; } }
+    $("#draft-note").textContent = "Draft restored from this browser. Edit freely — it keeps saving as you type.";
+  }catch(e){}
+}
+let dupConfirmed = false;
+$("#pet-form").addEventListener("input", () => { dupConfirmed = false; saveDraft(); });
 $("#pet-form").addEventListener("input", renderScore);
 $("#pet-form").addEventListener("submit", e => {
   e.preventDefault();
   const {f, s} = renderScore();
   if(!f.name){ $("#form-err").textContent = "Give the pet a name first — adopters fall for names."; $("#f-name").focus(); return; }
+  const dup = state.pets.some(p => p.name.toLowerCase()===f.name.toLowerCase() &&
+    (p.story||"").trim().toLowerCase() === f.m.Description.trim().toLowerCase() && f.m.Description.trim());
+  if(dup && !dupConfirmed){
+    dupConfirmed = true;
+    $("#form-err").textContent = "This looks like a duplicate listing (same name and description) — duplicates are flagged for review. Submit again if it is genuinely a second pet.";
+    return;
+  }
   $("#form-err").textContent = "";
   const breedName = (MODEL.labels.breeds.find(b=>b[0]===f.m.Breed1)||[])[2] || "";
   const colorName = (MODEL.labels.colors.find(c=>c[0]===f.m.Color1)||[])[1] || "";
@@ -1025,6 +1288,20 @@ function initFormOptions(){
 initFormOptions();
 
 /* ---------- reset ---------- */
+$("#export-btn").addEventListener("click", () => {
+  const rows = [["pet","species","days_waiting","risk_0_100","featured_usd","goal_usd","raised_usd","status"]];
+  const pets = [...state.pets].sort(byRisk);
+  const queue = pets.filter(p=>p.featured<FEATURED);
+  for(const p of pets) rows.push([p.name,p.species,p.days,p.risk,p.featured,p.goal,p.raised,statusOf(p,queue)[1]]);
+  rows.push([]); rows.push(["receipt","amount_usd","frequency","when","split"]);
+  for(const d of state.donations) rows.push([d.receipt||"",d.amt,d.freq||"once",d.when,
+    d.lines.map(l=>`${l.name} ${l.amt}`).join("; ")]);
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download = "long-stay-lifeline-ledger.csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+});
 $("#reset-btn").addEventListener("click", () => {
   state = { pets: structuredClone(SEED), donations: [] }; applyModel(state.pets);
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
@@ -1034,32 +1311,36 @@ $("#reset-btn").addEventListener("click", () => {
 
 /* ---------- judge tour (?judge=1) ---------- */
 const TOUR = [
-  {k:"Judge tour · step 1 of 3", text:"Give: three highest-risk pets, one threshold rule. Donate $5 and watch it fill the highest-risk pet's featured spot first instead of sprinkling.",
+  {k:"Judge tour · step 1 of 4", text:"Give: three highest-risk pets, one threshold rule. Donate $5 and watch it fill the highest-risk pet's featured spot first instead of sprinkling. (Monthly giving and EN/BM are in the same box.)",
    btn:"Donate $5 (sandbox)", act(){ show("give"); donate(5); }},
-  {k:"Judge tour · step 2 of 3", text:"See the allocation: every dollar named, every reason stated, and the featured-spot assumption labeled as an assumption — not a promise.",
+  {k:"Judge tour · step 2 of 4", text:"See the allocation: every dollar named, every reason stated, a receipt you can copy or share, and the featured-spot assumption labeled as an assumption — not a promise.",
    btn:"Next: add a pet →", act(){ show("shelter"); }},
-  {k:"Judge tour · step 3 of 3", text:"Shelter: a rescuer adds a pet, gets an instant risk score from the trained model running in the browser, and the pool re-ranks around it. The ledger keeps the receipts.",
+  {k:"Judge tour · step 3 of 4", text:"Shelter: a rescuer adds a pet, gets an instant risk score from the trained model in the browser, a completeness checklist and ready-to-post EN+BM listing copy — then the pool re-ranks around it.",
    btn:"Add this pet to the pool", act(){ $("#pet-form").requestSubmit(); }},
+  {k:"Judge tour · step 4 of 4", text:"Ledger: every pet, dollar and pledge in the open, exportable as CSV. Below it, the evidence section states the model numbers and their limits. That is the whole product.",
+   btn:"See the ledger →", act(){ show("ledger"); }},
 ];
 let tourStep = 0;
 function renderTour(){
   const t = TOUR[tourStep];
   $("#tour-k").textContent = t.k; $("#tour-text").textContent = t.text; $("#tour-go").textContent = t.btn;
-  [0,1,2].forEach(i => $("#dot-"+i).classList.toggle("on", i===tourStep));
+  [0,1,2,3].forEach(i => $("#dot-"+i).classList.toggle("on", i===tourStep));
 }
 if(new URLSearchParams(location.search).get("judge") === "1"){
   $("#tour").hidden = false; renderTour();
   $("#tour-go").addEventListener("click", () => {
     TOUR[tourStep].act();
-    if(tourStep < 2){ tourStep++; renderTour(); }
+    if(tourStep < 3){ tourStep++; renderTour(); }
     else { $("#tour-k").textContent = "Judge tour · done";
       $("#tour-text").textContent = "That's the whole product: predict the wait, fill featured spots in risk order, publish the ledger. Explore freely — Reset demo in the Ledger restores the original pool.";
       $("#tour-go").textContent = "Finish"; $("#tour-go").onclick = () => $("#tour").hidden = true; }
   });
   $("#tour-skip").addEventListener("click", () => $("#tour").hidden = true);
+  document.addEventListener("keydown", e => { if(e.key==="Escape") $("#tour").hidden = true; });
+  $("#tour-text").setAttribute("aria-live","polite");
 }
 
-renderAll(); renderScore(); syncGiveBtn();
+restoreDraft(); applyLang(lang); renderScore(); updatePhotoNote(); syncGiveBtn();
 </script>
 </body>
 </html>
