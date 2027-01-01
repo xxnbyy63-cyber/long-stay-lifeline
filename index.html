@@ -395,7 +395,7 @@
 
       <div class="panel">
         <h2><span data-i18n="score_h">Waiting-risk score</span><span class="demo-label" data-i18n="demo_label">Trained model, in your browser</span></h2>
-        <p class="sub" data-i18n="score_intro">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value口径, pooled ECE 0.0078, grouped validation), running locally — no inference server sees this pet. Below: what moves the score, from the model itself.</p>
+        <p class="sub" data-i18n="score_intro">The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value basis, pooled ECE 0.0078, grouped validation), running locally — no inference server sees this pet. Below: what moves the score, from the model itself.</p>
         <div class="score-big">
           <svg class="score-ring" viewBox="0 0 104 104" role="img" aria-label="Risk score ring">
             <circle cx="52" cy="52" r="44" fill="none" stroke="#ddd8cd" stroke-width="11"/>
@@ -1212,7 +1212,7 @@ const I18N = {
     "add_btn":"Add to the pool",
     "score_h":"Waiting-risk score",
     "demo_label":"Trained model, in your browser",
-    "score_intro":"The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value口径, pooled ECE 0.0078; per-fold ECE 0.020–0.054), running locally — no inference server sees this pet.",
+    "score_intro":"The actual blended model from our notebook — LightGBM plus a description-text model and a Platt calibration layer (AUC 0.7586, QWK 0.386 expected-value basis, pooled ECE 0.0078; per-fold ECE 0.020–0.054), running locally — no inference server sees this pet.",
     "how_read":"<b>How to read this:</b> the score only ever <i>adds</i> support — featured placement and funding priority. It is never used to hide a pet or rank it down for adopters. Calibration is close overall (pooled ECE 0.0078 after a Platt layer, nested grouped validation; per-fold 0.020–0.054; raw blend pooled 0.019). One audit finding is built into the allocator: listings with <b>no photos</b> waited longest in the data (62.5% long-stay) and the calibrated model still under-predicts them by about 6 points, so photo-less pets get a +5 priority boost and a prompt to add photos. Black coats, by contrast, showed no penalty in this data (28.1% vs 27.9%) — we do not claim one.",
     "listing_label":"Listing copy (EN + BM)",
     "copy_listing":"Copy listing",
